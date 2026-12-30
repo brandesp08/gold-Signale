@@ -14,7 +14,7 @@ h1{font-size:clamp(44px,11vw,92px);line-height:1;margin:8px 0 16px;letter-spacin
 h2{font-size:26px;line-height:1.15;margin:0 0 12px}p{margin:0 0 12px;max-width:68ch}
 .top,.duo{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 24px;max-width:none}
 .duo p{margin:8px 0}.duo p+p{text-align:right}.duo strong{display:block;font-size:clamp(36px,9vw,60px);line-height:1.1}
-.split{height:20px;background:#04060c}.split i{display:block;height:100%;background:#6ea0ff}
+
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:40px}
 ul{list-style:none;margin:0;padding:0}li{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid #26365f}
 .nein{color:#ff8a80}.ja{color:#5fdc93}svg{display:block;width:100%;height:220px;margin-bottom:12px}.kerzen{height:auto}.auf{fill:#5fdc93;stroke:#5fdc93}.ab{fill:#ff8a80;stroke:#ff8a80}.kurs{stroke:#6ea0ff;stroke-dasharray:4 4}.marke{fill:#1d3f94}.kerzen text{fill:#b9c6e6;font-size:13px}.kerzen .hell{fill:#fff;font-weight:700}.zeit{margin:12px 0 0}
@@ -22,43 +22,36 @@ ul{list-style:none;margin:0;padding:0}li{display:flex;justify-content:space-betw
 button{min-height:44px;padding:0 16px;border:1px solid #6ea0ff;background:transparent;color:#eef2fb;font:inherit;cursor:pointer}
 a:focus-visible,button:focus-visible{outline:3px solid #6ea0ff;outline-offset:1px}
 .kalender{min-height:460px}
-.licht{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0 0 20px}.licht span{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:56px;background:#04060c;color:#8b98b8;font-weight:700}.licht small{color:inherit;font-size:13px;font-weight:400}.licht .an{color:#04060c}.licht .an.n{background:#eef2fb}.licht .an.k{background:#5fdc93}.licht .an.v{background:#ff8a80}li b{white-space:nowrap}
-header .ja{color:#5fdc93}header .nein{color:#ff8a80}
+.licht{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:0 0 20px}.licht span{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:56px;background:#04060c;color:#8b98b8;font-weight:700}.licht small{color:inherit;font-size:13px;font-weight:400}.licht .an{color:#04060c}.licht .an.n{background:#eef2fb}.licht .an.k{background:#5fdc93}.licht .an.v{background:#ff8a80}li b{white-space:nowrap}
+header .ja,.gross.ja{color:#5fdc93}header .nein,.gross.nein{color:#ff8a80}
 .teil>summary{grid-template-columns:1fr auto auto;align-items:center;min-height:60px}.teil>summary h2{font-size:18px;margin:0}.teil>summary span{font-size:14px;color:#b9c6e6;text-align:right}.teil>summary::after{content:"";width:9px;height:9px;border:solid #6ea0ff;border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 4px 4px}.teil[open]>summary::after{transform:rotate(225deg);margin:4px 4px 0}.inhalt{padding:8px 0 28px}.signal5 .gross{margin-bottom:8px}.kaufen .gross{color:#5fdc93}.verkaufen .gross{color:#ff8a80}.signal5{margin-bottom:24px}#protokoll{margin-top:32px}h3{font-size:18px;line-height:1.3;margin:0 0 8px}.klein{font-size:14px;color:#b9c6e6}
 details{border-top:1px solid #26365f}summary{display:grid;grid-template-columns:1fr auto;gap:6px 12px;padding:12px 0;cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}summary:focus-visible{outline:3px solid #6ea0ff}
 .anteil{grid-column:1/-1;display:flex;gap:2px;height:22px}.anteil i{font-style:normal;font-size:13px;font-weight:700;line-height:22px;text-align:center;color:#04060c;overflow:hidden}.v{background:#ff8a80}.n{background:#8b98b8}.k{background:#5fdc93}
 details .two{padding:8px 0 24px;gap:24px 40px}.wert{margin-left:auto;color:#b9c6e6}li .wert+b{width:72px;text-align:right}.marken{margin:24px 0 16px;gap:24px 40px}.jetzt{background:#1d3f94;padding-inline:8px}
 .fazit strong.ja,.fazit strong.nein{display:block}.duo.fazit strong{font-size:clamp(24px,6.5vw,40px)}
-.knoepfe{display:flex;flex-wrap:wrap;gap:12px;max-width:none}.knopf{flex:1 1 260px;display:flex;align-items:center;justify-content:center;min-height:52px;padding:8px 16px;background:#6ea0ff;color:#04060c;font-weight:700;text-align:center;text-decoration:none}.zwei{background:transparent;color:#eef2fb;border:1px solid #6ea0ff}
 .feld{background:#0a1735}.gross{font-size:clamp(36px,9vw,56px);font-weight:700;line-height:1.1;margin:0}.warn{color:#ff8a80;font-weight:700}
 footer{background:#0c1f4d}
 </style></head><body>
 <header id="haupt"><h1>Lädt …</h1><p>Goldkurse werden geholt.</p></header>
+<section class="feld" id="stark"><h2>Großes Signal</h2><p>Lädt …</p></section>
 <section id="chart"></section>
-<section class="feld"><h2>Mit Capital.com handeln</h2>
-<p class="knoepfe"><a class="knopf" href="https://capital.com/" target="_blank" rel="noopener noreferrer">Bei Capital.com anmelden</a>
-<a class="knopf zwei" href="https://www.tradingview.com/chart/?symbol=CAPITALCOM%3AGOLD" target="_blank" rel="noopener noreferrer">Im TradingView-Chart handeln</a></p>
-<p>Beide Knöpfe öffnen die echte Seite des Anbieters. Bei TradingView verbindest du Capital.com einmal unter „Trade“ und kannst dann direkt im Chart Long oder Short gehen, auch mit dem Demokonto.</p>
-<p>Gib dein Passwort nur auf capital.com oder in der Capital.com-App ein. Diese Seite fragt nie danach. CFDs sind riskant, die meisten Privatanleger verlieren damit Geld.</p></section>
 <section class="teile"><h2>Mehr Details</h2>
-<details class="teil" id="t-strategie"><summary><h2>Letzte Trades und Test</h2><span id="k-strategie"></span></summary><div class="inhalt"><div id="strategie"></div></div></details>
+<details class="teil" id="t-strategie"><summary><h2>Großes Signal: Trades und Test</h2><span id="k-strategie"></span></summary><div class="inhalt"><div id="strategie"></div></div></details>
 <details class="teil" id="t-technik"><summary><h2>Technische Analyse</h2><span id="k-technik"></span></summary><div class="inhalt"><div class="oben"><div id="technik"><p>Lädt …</p></div>
 <div class="tvta"><h3>Zum Vergleich: TradingView</h3><div class="tradingview-widget-container"><div class="tradingview-widget-container__widget"></div><script src="https://s3.tradingview.com/external-embedding/embed-widget-technical-analysis.js" async>{"interval": "5m", "showIntervalTabs": true, "symbol": "OANDA:XAUUSD", "locale": "de_DE", "colorTheme": "dark", "theme": "dark", "width": "100%", "height": 430}</script></div></div></div></div></details>
 <details class="teil" id="t-termine"><summary><h2>Wichtige US-Termine</h2><span id="k-termine"></span></summary><div class="inhalt"><p>Kurz vor und nach diesen Terminen springt Gold oft stark. Dann lieber keinen neuen Trade eröffnen, denn der Stop-Loss kann schlechter ausgeführt werden.</p>
 <div class="tradingview-widget-container kalender"><div class="tradingview-widget-container__widget"></div><script src="https://s3.tradingview.com/external-embedding/embed-widget-events.js" async>{"colorTheme": "dark", "isTransparent": false, "locale": "de_DE", "countryFilter": "us", "importanceFilter": "1", "width": "100%", "height": 460}</script></div></div></details>
 <details class="teil" id="t-tv"><summary><h2>TradingView-Chart mit RSI und MACD</h2><span id="k-tv"></span></summary><div class="inhalt"><p>Das Chart zeigt 5-Minuten-Kerzen, darunter RSI und MACD.</p>
 <div class="tv"><div class="tradingview-widget-container"><div class="tradingview-widget-container__widget"></div><script src="https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js" async>{"interval": "5", "timezone": "Europe/Berlin", "studies": ["STD;RSI", "STD;MACD"], "height": 760, "symbol": "OANDA:XAUUSD", "locale": "de_DE", "colorTheme": "dark", "theme": "dark", "width": "100%"}</script></div></div></div></details>
-<details class="teil" id="t-live"><summary><h2>5-Minuten-Signal</h2><span id="k-live"></span></summary><div class="inhalt"><p>Kurzfristiges Zweitsignal für die nächsten 15 Minuten. Es kann der Antwort ganz oben widersprechen. Nach Spread hat es im Test Verlust gemacht.</p><div id="live"></div><div id="protokoll"></div></div></details>
+<details class="teil" id="t-live"><summary><h2>Protokoll der 15-Minuten-Signale</h2></summary><div class="inhalt"><div id="protokoll"></div></div></details>
 </section>
 <footer><h2>Kein sicherer Gewinn</h2>
-<p>Die Antwort ganz oben war im Test von 2021 bis 2026 bei 79 % der 268 Trades im Plus. Verluste waren im Schnitt gut doppelt so groß wie Gewinne. 2026 blieben nur 4,3 % Gewinn. Für die Zukunft ist das keine Garantie.</p>
-<p>Das 5-Minuten-Signal lag 2026 bei Long in 54,0 % von 8.875 Fällen richtig, bei Short in 55,2 % von nur 203 Fällen. Im Schnitt brachte ein Trade 0,17 $ je Unze, weniger als ein üblicher Spread von 0,30 $.</p>
+<p>Das 15-Minuten-Signal lag 2026 nur in 51 % von rund 24.000 Fällen richtig. Nach 0,30 $ Spread macht es Verlust, auch bei hoher Stärke.</p>
+<p>Das große Signal war im Test von 2021 bis 2026 bei 79 % der 268 Trades im Plus. Verluste waren im Schnitt gut doppelt so groß wie Gewinne. 2026 blieben nur 4,3 % Gewinn. Für die Zukunft ist das keine Garantie.</p>
 <p>Nachrichten und Zinsentscheide sind nicht enthalten. Die Kurse sind PAXG und weichen etwas vom XAU/USD-Kurs deines Brokers ab. Keine Anlageberatung.</p></footer>
 <script>
-const SCHWELLE = 53, KERZE = 300, ZIEL = 900;   // 5-Minuten-Kerzen, Prognose für 15 Minuten
-const TABELLE = {"0,0": [1809, 3153], "0,1": [10677, 21074], "0,2": [2948, 5939], "1,1": [680, 1354], "1,2": [5902, 12412], "1,3": [608, 1322], "2,2": [2665, 5381], "2,3": [9533, 19731], "2,4": [1613, 3351]}, BASIS = 0.4943;
+const KERZE = 300, ZIEL = 900;   // 5-Minuten-Kerzen, Signal und Prognose für 15 Minuten
 const URL_KURSE = 'https://data-api.binance.vision/api/v3/klines?symbol=PAXGUSDT&interval=5m&limit=1000';
-const TREND = ['abwärts', 'gemischt', 'aufwärts'], RSI = ['unter 30', '30 bis 45', '45 bis 55', '55 bis 70', 'über 70'];
 
 function ema(w, n) {
   const a = 2 / (n + 1), aus = [w[0]];
@@ -70,25 +63,24 @@ function marktZu(ms) {
   const d = new Date(ms), t = d.getUTCDay(), h = d.getUTCHours();
   return t === 6 || (t === 5 && h >= 21) || (t === 0 && h < 23);
 }
-function analyse(c) {
-  const z = a => a[a.length - 1], k = z(c), [e9, e21, e50, e200] = [9, 21, 50, 200].map(n => z(ema(c, n)));
-  const e26 = ema(c, 26), macd = ema(c, 12).map((v, i) => v - e26[i]);
-  const auf = z(ema(c.map((v, i) => i ? Math.max(v - c[i - 1], 0) : 0), 27));
-  const ab = z(ema(c.map((v, i) => i ? Math.max(c[i - 1] - v, 0) : 0), 27));
-  const rsi = 100 * auf / ((auf + ab) || 1);
-  const regeln = [['Kurs über EMA 21', k > e21], ['EMA 9 über EMA 21', e9 > e21], ['Kurs über EMA 50', k > e50],
-    ['Kurs über EMA 200', k > e200], ['MACD über Signallinie', z(macd) > z(ema(macd, 9))]];
-  const p = regeln.filter(r => r[1]).length, trend = p <= 1 ? 0 : p <= 3 ? 1 : 2;
-  const gruppe = rsi < 30 ? 0 : rsi < 45 ? 1 : rsi <= 55 ? 2 : rsi <= 70 ? 3 : 4;
-  const [hoch, n] = TABELLE[trend + ',' + gruppe] || [0, 0];
-  const steigen = 100 * (hoch + 100 * BASIS) / (n + 100);   // kleine Gruppen zur Mitte ziehen
-  const signal = steigen >= SCHWELLE ? 'Long' : 100 - steigen >= SCHWELLE ? 'Short' : 'Abwarten';
-  return { signal, steigen, trend, rsi, gruppe, n, regeln };
+// Umkehr-Regel auf 15-Minuten-Kerzen: RSI 2 unter 50 = Kaufen, sonst Verkaufen. Quoten je Stufe: Test 2026 (PAXG und XAU/USD).
+const STUFEN = [[40, 'hoch', 54], [20, 'mittel', 51], [0, 'niedrig', 50]];
+function signal15(fertig) {   // fertig: abgeschlossene 5-Minuten-Kerzen
+  const k = [];
+  for (const x of fertig) {
+    if (!offenUm(+x[0])) continue;
+    const t = Math.floor(x[0] / 1000 / ZIEL) * ZIEL + ZIEL, l = k[k.length - 1];
+    if (l && l.t === t) l.c = +x[4]; else k.push({ t, c: +x[4] });
+  }
+  if (k[k.length - 1].t > fertig[fertig.length - 1][0] / 1000 + KERZE) k.pop();   // letzte Kerze läuft noch
+  const c = k.map(x => x.c), auf = ema(c.map((v, i) => i ? Math.max(v - c[i - 1], 0) : 0), 3), ab = ema(c.map((v, i) => i ? Math.max(c[i - 1] - v, 0) : 0), 3);
+  const m = c.length - 1, rsi = 100 * auf[m] / ((auf[m] + ab[m]) || 1), [, stufe, quote] = STUFEN.find(x => Math.abs(rsi - 50) >= x[0]);
+  return { t: k[m].t, kurs: c[m], signal: rsi < 50 ? 'Long' : 'Short', rsi, stufe, quote };
 }
 const zahl = (x, n = 1) => x.toLocaleString('de-DE', { minimumFractionDigits: n, maximumFractionDigits: n });
 
 // Protokoll: { t: Ende der Signalkerze (s), s: Signal, p: Kurs, e: nach 15 Minuten 1 richtig, 0 falsch, null offen, 2 unverändert }
-const SPEICHER = 'gold-protokoll-5m-v1';
+const SPEICHER = 'gold-protokoll-15m-v1';
 let loeschen = false;
 function hole(k, sonst) { try { return JSON.parse(localStorage.getItem(k)) ?? sonst; } catch { return sonst; } }
 function merke(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } }
@@ -98,10 +90,10 @@ function werte(liste, kerzen) {   // kerzen: Map Startzeit (s) -> Schlusskurs
     return danach === undefined ? x : { ...x, e: danach === x.p ? 2 : +((danach > x.p) === (x.s === 'Long')) };
   });
 }
-async function protokolliere(fertig, signal) {
-  const ende = fertig[fertig.length - 1][0] / 1000 + KERZE, kerzen = new Map(fertig.map(k => [k[0] / 1000, +k[4]]));
+async function protokolliere(fertig, a) {
+  const kerzen = new Map(fertig.map(k => [k[0] / 1000, +k[4]]));
   let liste = hole(SPEICHER, []);
-  if (/^(Long|Short)$/.test(signal) && !liste.some(x => x.t === ende)) liste.push({ t: ende, s: signal, p: +fertig[fertig.length - 1][4], e: null });
+  if (!marktZu(Date.now()) && !liste.some(x => x.t === a.t)) liste.push({ t: a.t, s: a.signal, p: a.kurs, e: null });
   // Ältere offene Signale einzeln nachschlagen
   for (const x of liste.filter(x => x.e === null && x.t + ZIEL - KERZE < fertig[0][0] / 1000).slice(0, 5)) {
     try {
@@ -114,14 +106,14 @@ async function protokolliere(fertig, signal) {
 function zeigeProtokoll(ok = true) {
   const liste = hole(SPEICHER, []), fertig = liste.filter(x => x.e === 0 || x.e === 1), ja = fertig.filter(x => x.e).length;
   const text = { 0: ['nein', 'Falsch'], 1: ['ja', 'Richtig'], 2: ['', 'Unverändert'] };
-  document.getElementById('protokoll').innerHTML = `<div class="two"><div><h2>Dein Signal-Protokoll</h2>
+  document.getElementById('protokoll').innerHTML = `<div class="two"><div><h3>Deine Trefferquote</h3>
 ${fertig.length ? `<p class="gross">${zahl(100 * ja / fertig.length)} %</p><p>${ja} von ${fertig.length} Signalen waren nach 15 Minuten richtig.${fertig.length < 100 ? ' Unter 100 Signalen sagt die Quote noch wenig aus.' : ''}</p>`
-    : '<p>Noch kein ausgewertetes Signal. Long- und Short-Signale werden gespeichert, sobald du sie hier siehst, und nach 15 Minuten geprüft.</p>'}
+    : '<p>Noch kein ausgewertetes Signal. Jedes Signal wird gespeichert, sobald du es hier siehst, und nach 15 Minuten geprüft.</p>'}
 <p>Gezählt wird ab dem Ende der Signalkerze, ohne Spread. Das Protokoll liegt nur auf diesem Gerät. Öffne die Seite immer über dasselbe Symbol, denn Safari und der Home-Bildschirm führen getrennte Protokolle.</p>
 ${ok ? '' : '<p class="warn">Speichern ist hier nicht möglich, zum Beispiel im privaten Modus.</p>'}
 ${liste.length ? `<button id="p-weg" type="button">${loeschen ? 'Wirklich alles löschen?' : 'Protokoll löschen'}</button>` : ''}</div>
-<div>${liste.length ? `<h2>Letzte Signale</h2><ul>${liste.slice(-8).reverse().map(x => { const [k, t] = text[x.e] || ['', 'Offen'];
-    return `<li><span>${new Date(x.t * 1000).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })} ${x.s === 'Long' ? 'Buy = Long' : 'Sell = Short'}</span><b class="${k}">${t}</b></li>`; }).join('')}</ul>` : ''}</div></div>`;
+<div>${liste.length ? `<h3>Letzte Signale</h3><ul>${liste.slice(-8).reverse().map(x => { const [k, t] = text[x.e] || ['', 'Offen'];
+    return `<li><span>${new Date(x.t * 1000).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })} ${x.s === 'Long' ? 'Kaufen' : 'Verkaufen'}</span><b class="${k}">${t}</b></li>`; }).join('')}</ul>` : ''}</div></div>`;
   const knopf = document.getElementById('p-weg');
   if (knopf) knopf.onclick = () => {
     if (loeschen) { merke(SPEICHER, []); loeschen = false; }
@@ -282,56 +274,43 @@ async function strategie() {
     const zeit = ms => new Date(ms).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
     const proz = x => (x < 0 ? '−' : '+') + zahl(Math.abs(x), 2) + ' %', name = s => s > 0 ? 'Kaufen (Long)' : 'Verkaufen (Short)';
     const zu = marktZu(Date.now()), frisch = offen && !zu && Date.now() - t.start <= 2 * 3600e3, wahl = frisch ? t.s : 0;
-    const licht = [[1, 'Kaufen', 'Long'], [0, 'Abwarten', ''], [-1, 'Verkaufen', 'Short']].map(([w, x, y]) => `<span class="${w === wahl ? 'an ' + (w > 0 ? 'k' : w < 0 ? 'v' : 'n') : ''}"${w === wahl ? ' aria-current="true"' : ''}>${x}${y ? `<small>${y}</small>` : ''}</span>`).join('');
     const ziele = (a.ueberTrend ? 'Der große Trend zeigt aufwärts. <b>Kaufen</b> kommt, sobald der Kurs auf 4-Stunden-Kerzen mit Schwung nach oben springt.' : `<b>Kaufen</b> kommt erst wieder infrage, wenn Gold über <b>${zahl(a.trend, 1)} $</b> steigt.`)
       + (a.kreuzMoeglich ? ' <b>Verkaufen</b> kommt, wenn der Stunden-Trend nach unten dreht.' : ' <b>Verkaufen</b> kommt erst beim nächsten Trendwechsel nach unten.');
     const ende = x => x < 24 ? `${x} Std.` : `${Math.round(x / 23)} Handelstagen`;
-    document.getElementById('haupt').innerHTML = `<p class="top"><span>Gold jetzt</span><span>${zahl(kurs, 2)} $ (PAXG)</span></p>
-<h1 class="${wahl > 0 ? 'ja' : wahl < 0 ? 'nein' : ''}">${zu ? 'Markt geschlossen' : wahl > 0 ? 'Kaufen' : wahl < 0 ? 'Verkaufen' : 'Abwarten'}</h1><div class="licht">${licht}</div>
+    document.getElementById('stark').innerHTML = `<h2>Großes Signal</h2><p class="gross ${wahl > 0 ? 'ja' : wahl < 0 ? 'nein' : ''}">${zu ? 'Markt geschlossen' : wahl > 0 ? 'Kaufen' : wahl < 0 ? 'Verkaufen' : 'Gerade keins'}</p>
 ${frisch ? `<p>Neues Signal vom ${zeit(t.start)} Uhr. Steig nur mit Stop-Loss ein.</p><ul><li><span>Einstieg bei etwa</span><b>${zahl(t.kurs, 1)} $</b></li><li><span>Stop-Loss</span><b>${zahl(t.stop, 1)} $</b></li><li><span>Gewinnziel</span><b>${zahl(t.ziel, 1)} $</b></li><li><span>Spätestens schließen nach</span><b>${ende(t.rest)}</b></li></ul>`
       : offen ? `<p>Jetzt nicht neu einsteigen. Ein ${t.s > 0 ? 'Kauf (Long)' : 'Verkauf (Short)'} vom ${zeit(t.start)} Uhr läuft noch.</p><ul><li><span>Einstieg war</span><b>${zahl(t.kurs, 1)} $</b></li><li><span>Stop-Loss</span><b>${zahl(t.stop, 1)} $</b></li><li><span>Gewinnziel</span><b>${zahl(t.ziel, 1)} $</b></li><li><span>Stand jetzt</span><b class="${t.s * (kurs - t.kurs) < 0 ? 'nein' : 'ja'}">${proz(100 * t.s * (kurs / t.kurs - 1))}</b></li></ul>`
-      : `<p>Gerade kein Trade. ${ziele}</p>`}
-<p class="klein">Im Test waren 79 % der 268 Trades im Plus. Ein Verlust war aber im Schnitt doppelt so groß wie ein Gewinn. Teste es zuerst im Demokonto.</p>`;
+      : `<p>${ziele}</p>`}
+<p class="klein">Kommt nur 3- bis 4-mal im Monat. Im Test waren 79 % der 268 Trades im Plus. Ein Verlust war aber im Schnitt doppelt so groß wie ein Gewinn. Teste es zuerst im Demokonto.</p>`;
     ziel.innerHTML = `<div class="two marken"><div><h3>Letzte Trades</h3><ul>${a.trades.filter(x => x.ende).slice(-6).reverse().map(x => { const g = 100 * x.s * (x.raus / x.kurs - 1); return `<li><span>${zeit(x.start)} ${name(x.s)}${x.wie === 'Ziel' ? '' : ', ' + x.wie}</span><b class="${g < 0 ? 'nein' : 'ja'}">${proz(g)}</b></li>`; }).join('') || '<li><span>Noch keine</span></li>'}</ul><p class="klein">Vor Spread. Kurse: PAXG.</p></div>
 <div><h3>Test: Summe aller Trades je Jahr</h3><ul>${[[2021, 12.3], [2022, 16.5], [2023, 12.1], [2024, 8.2], [2025, 59.6], [2026, 4.3]].map(([j, g]) => `<li><span>${j}</span><b class="${g < 0 ? 'nein' : 'ja'}">${(g < 0 ? '−' : '+') + zahl(Math.abs(g))} %</b></li>`).join('')}</ul></div></div>
 <p class="klein">Kaufen: Fair Value Gap auf 4-Stunden-Kerzen im Aufwärtstrend. Verkaufen: EMA 50 fällt auf Stundenkerzen unter EMA 200. Im Schnitt brachte ein Gewinn 1,2 % und ein Verlust kostete 2,6 %. Ab etwa 68 % Trefferquote ist die Strategie im Plus. Zwischendurch lag sie 19 Prozentpunkte zurück.</p>
 <p class="klein">Die Regeln wurden aus tausenden Varianten ausgesucht, deshalb sind die Zahlen eher zu gut. Verkaufen kam nur 45-mal vor. Ohne Hebel, nach 0,30 $ Spread und geschätzten Kosten über Nacht.</p>`;
   } catch (fehler) {
     console.warn('Strategie:', fehler);
-    document.getElementById('haupt').innerHTML = '<h1>Keine Daten</h1><p>Die Goldkurse sind gerade nicht erreichbar, deshalb gibt es kein Signal. Die Seite versucht es gleich erneut.</p>';
+    document.getElementById('stark').innerHTML = '<h2>Großes Signal</h2><p>Die Kurse sind gerade nicht erreichbar. Die Seite versucht es gleich erneut.</p>';
   }
 }
 
 async function lade() {
-  const live = document.getElementById('live');
+  const kopf = document.getElementById('haupt');
   try {
     const antwort = await fetch(URL_KURSE, { cache: 'no-store', signal: AbortSignal.timeout(10000) });
     if (!antwort.ok) throw Error('HTTP ' + antwort.status);
     const roh = await antwort.json(), fertig = roh.filter(k => k[6] < Date.now());
     if (fertig.length < 300 || Date.now() - fertig[fertig.length - 1][0] > 20 * 60e3) throw Error('Kurse veraltet');
-    const c = fertig.map(k => +k[4]), a = analyse(c), signal = marktZu(Date.now()) ? 'Markt geschlossen' : a.signal;
-    const st = Math.round(a.steigen * 10) / 10, ende = fertig[fertig.length - 1][0] + KERZE * 1000;
+    const a = signal15(fertig), zu = marktZu(Date.now()), kauf = a.signal === 'Long';
     const uhr = ms => new Date(ms).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
-    const titel = { Long: 'Buy = Long', Short: 'Sell = Short' }[signal] || signal;
-    const grund = { Long: 'Schwaches Signal: Im Test 2026 lag Long in 54,0 % der Fälle richtig, vor Spread.',
-      Short: 'Schwaches Signal: Im Test 2026 lag Short in 55,2 % richtig, aber bei nur 203 Fällen und vor Spread.',
-      Abwarten: `Tendenz ${st >= 50 ? 'Long' : 'Short'}, aber zu schwach: Ein Signal gibt es erst ab ${SCHWELLE} %.`, 'Markt geschlossen': 'Am Wochenende gibt es kein Signal.' }[signal];
+    const licht = [[true, 'Kaufen', 'Long', 'k'], [false, 'Verkaufen', 'Short', 'v']].map(([w, x, y, f]) => `<span class="${!zu && w === kauf ? 'an ' + f : ''}"${!zu && w === kauf ? ' aria-current="true"' : ''}>${x}<small>${y}</small></span>`).join('');
+    kopf.innerHTML = `<p class="top"><span>Signal für 15 Minuten</span><span>${zahl(+roh[roh.length - 1][4], 2)} $ (PAXG)</span></p>
+<h1 class="${zu ? '' : kauf ? 'ja' : 'nein'}">${zu ? 'Markt geschlossen' : kauf ? 'Kaufen' : 'Verkaufen'}</h1><div class="licht">${licht}</div>
+${zu ? '<p>Am Wochenende gibt es kein Signal.</p>' : `<ul><li><span>Stärke</span><b>${a.stufe}</b></li><li><span>Trefferquote im Test 2026</span><b>${a.quote} %</b></li><li><span>Signal von</span><b>${uhr(a.t * 1000)} Uhr</b></li><li><span>Nächstes Signal</span><b>${uhr((a.t + ZIEL) * 1000)} Uhr</b></li></ul>
+<p class="klein">Fast wie ein Münzwurf: Nach Spread machte dieses Signal im Test Verlust. Nur im Demokonto benutzen.</p>`}`;
     document.getElementById('chart').innerHTML = kerzenChart(roh, uhr);
-    document.getElementById('k-live').textContent = titel;
-    live.innerHTML = `<div class="signal5 ${{ Long: 'kaufen', Short: 'verkaufen' }[signal] || ''}">
-<p class="top"><span>Gold, nächste 15 Minuten</span><span>${zahl(+roh[roh.length - 1][4], 2)} $ (PAXG)</span></p>
-<p class="gross">${titel}</p><p>${grund}</p>
-<div class="duo"><p><strong>${zahl(st)} %</strong>steigt (Long)</p><p><strong>${zahl(100 - st)} %</strong>fällt (Short)</p></div>
-<div class="split"><i style="width:${st}%"></i></div>
-<p class="top zeit"><span>Signal von ${uhr(ende)} Uhr</span><span>Nächstes um ${uhr(ende + KERZE * 1000)} Uhr</span></p></div>
-<div class="two marken"><div><h3>Trend: ${TREND[a.trend]}</h3><ul>${a.regeln.map(([t, ok]) => `<li><span>${t}</span><b class="${ok ? 'ja' : 'nein'}">${ok ? 'Ja' : 'Nein'}</b></li>`).join('')}</ul></div>
-<div><h3>RSI (14): ${zahl(a.rsi)}</h3><p>Unter 30 gilt Gold als stark gefallen, über 70 als stark gestiegen.</p>
-<p>Gezählt: ${zahl(a.n, 0)} frühere 5-Minuten-Kerzen mit Trend „${TREND[a.trend]}“ und RSI ${RSI[a.gruppe]}.</p></div></div>`;
-    protokolliere(fertig, signal);
+    protokolliere(fertig, a);
   } catch (fehler) {
     console.warn('Keine Kurse:', fehler);
-    live.innerHTML = '<p>Die Goldkurse sind gerade nicht erreichbar. Die Seite versucht es gleich erneut.</p>';
-    document.getElementById('k-live').textContent = '';
+    kopf.innerHTML = '<h1>Keine Daten</h1><p>Die Goldkurse sind gerade nicht erreichbar, deshalb gibt es kein Signal. Die Seite versucht es gleich erneut.</p>';
     document.getElementById('chart').innerHTML = '';
   }
 }
