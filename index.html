@@ -32,6 +32,7 @@ details .two{padding:8px 0 24px;gap:24px 40px}.wert{margin-left:auto;color:#b9c6
 footer{background:#0c1f4d}
 </style></head><body><section class="feld"><h1 class="klein-h1">Technische Analyse Gold</h1><div class="oben"><div id="technik"><p>Lädt …</p></div>
 <div class="tvta"><h3>Zum Vergleich: TradingView</h3><div class="tradingview-widget-container"><div class="tradingview-widget-container__widget"></div><script src="https://s3.tradingview.com/external-embedding/embed-widget-technical-analysis.js" async>{"interval": "5m", "showIntervalTabs": true, "symbol": "OANDA:XAUUSD", "locale": "de_DE", "colorTheme": "dark", "theme": "dark", "width": "100%", "height": 430}</script></div></div></div></section>
+<section><h2>Beste Strategie im Test: Trend-Ausbruch</h2><div id="strategie"><p>Lädt …</p></div></section>
 <main id="live"><header><h1>Lädt …</h1><p>Goldkurse werden geholt.</p></header></main>
 <section><h2>Wichtige US-Termine</h2><p>Kurz vor und nach diesen Terminen springt Gold oft stark. Dann lieber keinen neuen Trade eröffnen, denn der Stop-Loss kann schlechter ausgeführt werden.</p>
 <div class="tradingview-widget-container kalender"><div class="tradingview-widget-container__widget"></div><script src="https://s3.tradingview.com/external-embedding/embed-widget-events.js" async>{"colorTheme": "dark", "isTransparent": false, "locale": "de_DE", "countryFilter": "us", "importanceFilter": "1", "width": "100%", "height": 460}</script></div></section>
@@ -221,6 +222,66 @@ ${e.map((x, i) => { const [k, t] = URTEIL(x.wert); return `<details id="ta-${EBE
   }
 }
 
+// Trend-Ausbruch auf Stundenkerzen: Schlusskurs über dem Vortageshoch und über EMA 200 = Long, Spiegelbild = Short.
+// Ausstieg nach 24 Handelsstunden oder am Stop-Loss (4 ATR). Ein Handelstag beginnt um 23 Uhr UTC.
+const HALTEN = 24, STOP_ATR = 4;
+async function holeStunden() {   // die letzten 2000 Stundenkerzen, laufende zuletzt
+  const url = URL_KURSE.replace('interval=5m', 'interval=1h'), lies = async u => {
+    const a = await fetch(u, { cache: 'no-store', signal: AbortSignal.timeout(10000) });
+    if (!a.ok) throw Error('HTTP ' + a.status);
+    return a.json();
+  };
+  const neu = await lies(url), alt = await lies(url + '&endTime=' + (neu[0][0] - 1));
+  return [...alt, ...neu];
+}
+function ausbruch(roh, ab = 700) {   // roh: fertige Kerzen [Zeit ms, O, H, L, C]
+  const k = roh.map(x => x.slice(0, 5).map(Number)).filter(([t]) => { const d = new Date(t), w = d.getUTCDay(), h = d.getUTCHours(); return !(w === 6 || (w === 5 && h >= 21) || (w === 0 && h < 23)); });
+  const c = k.map(x => x[4]), e = ema(c, 200), atr = ema(k.map((x, i) => i ? Math.max(x[2], c[i - 1]) - Math.min(x[3], c[i - 1]) : x[2] - x[3]), 27);
+  const tage = [], nr = [];
+  k.forEach(x => {
+    const t = Math.floor((x[0] + 3600e3) / 864e5), l = tage[tage.length - 1];
+    if (!l || l.t !== t) tage.push({ t, h: x[2], l: x[3] }); else { l.h = Math.max(l.h, x[2]); l.l = Math.min(l.l, x[3]); }
+    nr.push(tage.length - 1);
+  });
+  const trades = [];
+  for (let i = ab; i < k.length; i++) {
+    const v = tage[nr[i] - 1];
+    if (!v) continue;
+    const s = c[i] > v.h && c[i - 1] <= v.h && c[i] > e[i] ? 1 : c[i] < v.l && c[i - 1] >= v.l && c[i] <= e[i] ? -1 : 0;
+    if (!s) continue;
+    const stop = c[i] - s * STOP_ATR * atr[i], t = { s, start: k[i][0] + 3600e3, kurs: c[i], stop, ende: null };
+    trades.push(t);
+    let j = i + 1;
+    for (; j < k.length && j <= i + HALTEN; j++) {
+      if (s > 0 ? k[j][3] <= stop : k[j][2] >= stop) { Object.assign(t, { ende: k[j][0] + 3600e3, raus: stop, gestoppt: true }); break; }
+      if (j === i + HALTEN) Object.assign(t, { ende: k[j][0] + 3600e3, raus: c[j], gestoppt: false });
+    }
+    if (t.ende === null) { t.rest = i + HALTEN - k.length + 1; break; }
+    i = (t.gestoppt ? j : i + HALTEN) - 1;
+  }
+  const heute = Math.floor((k[k.length - 1][0] + 7200e3) / 864e5), l = tage[tage.length - 1], vortag = l.t < heute ? l : tage[tage.length - 2];
+  return { trades, hoch: vortag.h, tief: vortag.l, ema: e[e.length - 1], kurs: c[c.length - 1] };
+}
+async function strategie() {
+  const ziel = document.getElementById('strategie');
+  try {
+    const roh = await holeStunden(), fertig = roh.filter(x => x[6] < Date.now()), a = ausbruch(fertig), kurs = +roh[roh.length - 1][4];
+    if (Date.now() - fertig[fertig.length - 1][0] > 3 * 3600e3) throw Error('Kurse veraltet');
+    const t = a.trades[a.trades.length - 1], offen = t && t.ende === null, auf = a.kurs > a.ema;
+    const zeit = ms => new Date(ms).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+    const proz = x => (x < 0 ? '−' : '+') + zahl(Math.abs(x), 2) + ' %', name = s => s > 0 ? 'Buy = Long' : 'Sell = Short';
+    ziel.innerHTML = `${offen ? `<p class="gross ${t.s > 0 ? 'ja' : 'nein'}">${name(t.s)}</p><p>Signal vom ${zeit(t.start)} Uhr, noch ${t.rest} Handelsstunde${t.rest === 1 ? '' : 'n'}.${Date.now() - t.start > 2 * 3600e3 ? ' Der Einstieg ist schon vorbei: Steig jetzt nicht mehr nachträglich ein.' : ''}</p>
+<ul><li><span>Einstieg</span><b>${zahl(t.kurs, 1)} $</b></li><li><span>Stop-Loss</span><b>${zahl(t.stop, 1)} $</b></li><li><span>Stand jetzt</span><b class="${t.s * (kurs - t.kurs) < 0 ? 'nein' : 'ja'}">${proz(100 * t.s * (kurs / t.kurs - 1))}</b></li></ul>`
+      : `<p class="gross">Kein Trade</p><p>${auf ? `Der Trend zeigt aufwärts. Long gibt es, wenn eine Stundenkerze über dem Vortageshoch <b>${zahl(a.hoch, 1)} $</b> schließt.` : `Der Trend zeigt abwärts. Short gibt es, wenn eine Stundenkerze unter dem Vortagestief <b>${zahl(a.tief, 1)} $</b> schließt.`}</p>`}
+<div class="two marken"><div><h3>Letzte Trades</h3><ul>${a.trades.filter(x => x.ende).slice(-6).reverse().map(x => { const g = 100 * x.s * (x.raus / x.kurs - 1); return `<li><span>${zeit(x.start)} ${name(x.s)}${x.gestoppt ? ', Stop' : ''}</span><b class="${g < 0 ? 'nein' : 'ja'}">${proz(g)}</b></li>`; }).join('') || '<li><span>Noch keine</span></li>'}</ul><p class="klein">Vor Spread. Kurse: PAXG.</p></div>
+<div><h3>Test: Summe aller Trades je Jahr</h3><ul>${[[2021, -21.2], [2022, -17.6], [2023, -1.3], [2024, -9.2], [2025, 39.4], [2026, 22.2]].map(([j, g]) => `<li><span>${j}</span><b class="${g < 0 ? 'nein' : 'ja'}">${(g < 0 ? '−' : '+') + zahl(Math.abs(g))} %</b></li>`).join('')}</ul></div></div>
+<p class="klein">Ausgewählt aus 1.518 getesteten Varianten, aber kein sicherer Gewinn: 47 % der 768 Trades waren im Plus, zwischendurch lag die Strategie 58,8 Prozentpunkte zurück. Gewonnen hat sie nur 2025 und 2026, als Gold sich stark bewegte. Ohne Hebel, nach 0,30 $ Spread, ohne Kosten für das Halten über Nacht.</p>`;
+  } catch (fehler) {
+    console.warn('Strategie:', fehler);
+    ziel.innerHTML = '<p>Die Kurse sind gerade nicht erreichbar. Die Seite versucht es gleich erneut.</p>';
+  }
+}
+
 async function lade() {
   const live = document.getElementById('live');
   try {
@@ -257,7 +318,9 @@ if (typeof document !== 'undefined') {
   setInterval(lade, 15000);
   technik();
   setInterval(technik, 60000);
+  strategie();
+  setInterval(strategie, 60000);
   // iPhone: nach dem Zurückkehren in die Seite sofort neu laden
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) { lade(); technik(); } });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { lade(); technik(); strategie(); } });
 }
 </script></body></html>
