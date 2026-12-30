@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><title>Gold-Signal 1 Stunde</title>
+<meta name="apple-mobile-web-app-title" content="Gold-Signal">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:#101418;font:16px/1.55 Manrope,system-ui,sans-serif;color-scheme:light}
+header,section,footer{padding:32px max(16px,calc(50vw - 540px))}
+header{background:#ffd84a}.kaufen{background:#8fd9a8}.verkaufen{background:#ff9d8f}.markt{background:#d8d8d4}
+h1{font-size:clamp(44px,11vw,92px);line-height:1;margin:8px 0 16px;letter-spacing:-.03em}
+h2{font-size:26px;line-height:1.15;margin:0 0 12px}p{margin:0 0 12px;max-width:68ch}
+.top,.duo{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 24px;max-width:none}
+.duo p{margin:8px 0}.duo p+p{text-align:right}.duo strong{display:block;font-size:clamp(36px,9vw,60px);line-height:1.1}
+.split{height:20px;background:#fff}.split i{display:block;height:100%;background:#101418}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:40px}
+ul{list-style:none;margin:0;padding:0}li{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid #d8d8d4}
+.nein{color:#b3261e}.ja{color:#1b6b3a}svg{display:block;width:100%;height:220px;margin-bottom:12px}polyline{fill:none;stroke:#101418;stroke-width:2.5;vector-effect:non-scaling-stroke}
+.tv{display:grid;grid-template-columns:2fr 1fr;gap:24px}.tv>div{min-height:520px}@media(max-width:800px){.tv{grid-template-columns:minmax(0,1fr)}}
+footer{background:#101418;color:#fff}
+</style></head><body><main id="live"><header><h1>Lädt …</h1><p>Goldkurse werden geholt.</p></header></main>
+<section><h2>TradingView live mit RSI und MACD</h2><p>Das Chart zeigt Stundenkerzen, darunter RSI und MACD. Die Kauf- und Verkaufsanzeige von TradingView rechnet anders als das Signal oben. Beide können sich widersprechen.</p>
+<div class="tv"><div class="tradingview-widget-container"><div class="tradingview-widget-container__widget"></div><script src="https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js" async>{"interval": "60", "timezone": "Europe/Berlin", "studies": ["STD;RSI", "STD;MACD"], "height": 760, "symbol": "OANDA:XAUUSD", "locale": "de_DE", "colorTheme": "light", "theme": "light", "width": "100%"}</script></div><div class="tradingview-widget-container"><div class="tradingview-widget-container__widget"></div><script src="https://s3.tradingview.com/external-embedding/embed-widget-technical-analysis.js" async>{"interval": "1h", "showIntervalTabs": true, "symbol": "OANDA:XAUUSD", "locale": "de_DE", "colorTheme": "light", "theme": "light", "width": "100%", "height": 520}</script></div></div></section>
+<footer><h2>Im Test 2026 kaum besser als ein Münzwurf</h2>
+<p>Kaufsignale lagen in 52,1 % von 1.346 Fällen richtig, Verkaufssignale in 50,5 % von 91 Fällen. Spread und Gebühren sind noch nicht abgezogen. Damit wäre ein Gewinn allein mit diesem Signal nicht zu erwarten.</p>
+<p>Die Prozentwerte zählen, was zwischen 29.12.2025 und 29.12.2026 in ähnlichen Stunden geschah. Nachrichten und Zinsentscheide sind nicht enthalten. PAXG kann etwas vom XAU/USD-Kurs deines Brokers abweichen. Keine Anlageberatung.</p></footer>
+<script>
+const SCHWELLE = 53, TABELLE = {"0,0": [247, 459], "0,1": [878, 1781], "1,2": [465, 922], "1,3": [55, 123], "0,2": [218, 451], "2,3": [703, 1497], "2,4": [205, 395], "2,2": [233, 469], "1,1": [36, 62]}, BASIS = 0.4936;
+const URL_KURSE = 'https://data-api.binance.vision/api/v3/klines?symbol=PAXGUSDT&interval=1h&limit=1000';
+const TREND = ['abwärts', 'gemischt', 'aufwärts'], RSI = ['unter 30', '30 bis 45', '45 bis 55', '55 bis 70', 'über 70'];
+
+function ema(w, n) {
+  const a = 2 / (n + 1), aus = [w[0]];
+  for (let i = 1; i < w.length; i++) aus.push(aus[i - 1] + a * (w[i] - aus[i - 1]));
+  return aus;
+}
+// Goldmarkt geschlossen: Freitag 21 Uhr bis Sonntag 23 Uhr (UTC)
+function marktZu(ms) {
+  const d = new Date(ms), t = d.getUTCDay(), h = d.getUTCHours();
+  return t === 6 || (t === 5 && h >= 21) || (t === 0 && h < 23);
+}
+function analyse(c) {
+  const z = a => a[a.length - 1], k = z(c), [e9, e21, e50, e200] = [9, 21, 50, 200].map(n => z(ema(c, n)));
+  const e26 = ema(c, 26), macd = ema(c, 12).map((v, i) => v - e26[i]);
+  const auf = z(ema(c.map((v, i) => i ? Math.max(v - c[i - 1], 0) : 0), 27));
+  const ab = z(ema(c.map((v, i) => i ? Math.max(c[i - 1] - v, 0) : 0), 27));
+  const rsi = 100 * auf / ((auf + ab) || 1);
+  const regeln = [['Kurs über EMA 21', k > e21], ['EMA 9 über EMA 21', e9 > e21], ['Kurs über EMA 50', k > e50],
+    ['Kurs über EMA 200', k > e200], ['MACD über Signallinie', z(macd) > z(ema(macd, 9))]];
+  const p = regeln.filter(r => r[1]).length, trend = p <= 1 ? 0 : p <= 3 ? 1 : 2;
+  const gruppe = rsi < 30 ? 0 : rsi < 45 ? 1 : rsi <= 55 ? 2 : rsi <= 70 ? 3 : 4;
+  const [hoch, n] = TABELLE[trend + ',' + gruppe] || [0, 0];
+  const steigen = 100 * (hoch + 100 * BASIS) / (n + 100);   // kleine Gruppen zur Mitte ziehen
+  const signal = steigen >= SCHWELLE ? 'Kaufen' : 100 - steigen >= SCHWELLE ? 'Verkaufen' : 'Abwarten';
+  return { signal, steigen, trend, rsi, gruppe, n, regeln };
+}
+const zahl = (x, n = 1) => x.toLocaleString('de-DE', { minimumFractionDigits: n, maximumFractionDigits: n });
+
+async function lade() {
+  const live = document.getElementById('live');
+  try {
+    const antwort = await fetch(URL_KURSE, { cache: 'no-store', signal: AbortSignal.timeout(10000) });
+    if (!antwort.ok) throw Error('HTTP ' + antwort.status);
+    const roh = await antwort.json(), fertig = roh.filter(k => k[6] < Date.now());
+    if (fertig.length < 300 || Date.now() - fertig[fertig.length - 1][0] > 3 * 3600e3) throw Error('Kurse veraltet');
+    const c = fertig.map(k => +k[4]), a = analyse(c), signal = marktZu(Date.now()) ? 'Markt geschlossen' : a.signal;
+    const grund = { Kaufen: 'Schwaches Signal: Im Test 2026 lagen Kaufsignale nur in 52,1 % der Fälle richtig.',
+      Verkaufen: 'Schwaches Signal: Im Test 2026 lagen Verkaufssignale nur in 50,5 % der Fälle richtig.',
+      Abwarten: 'Keine Richtung erreicht ' + SCHWELLE + ' %.', 'Markt geschlossen': 'Am Wochenende gibt es kein Signal.' }[signal];
+    const bis = new Date(fertig[fertig.length - 1][0] + 3600e3).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+    const l = c.slice(-72), lo = Math.min(...l), hi = Math.max(...l), st = Math.round(a.steigen * 10) / 10;
+    const linie = l.map((v, i) => (1000 * i / 71).toFixed(1) + ',' + (230 - 220 * (v - lo) / ((hi - lo) || 1)).toFixed(1)).join(' ');
+    live.innerHTML = `<header class="${signal.split(' ')[0].toLowerCase()}">
+<p class="top"><span>Gold, nächste Stunde</span><span>${zahl(+roh[roh.length - 1][4], 2)} $ (PAXG)</span></p>
+<h1>${signal}</h1><p>${grund} Berechnet mit der Stundenkerze bis ${bis} Uhr.</p>
+<div class="duo"><p><strong>${zahl(st)} %</strong>steigt</p><p><strong>${zahl(100 - st)} %</strong>fällt</p></div>
+<div class="split"><i style="width:${st}%"></i></div></header>
+<section class="two"><div><h2>Trend: ${TREND[a.trend]}</h2><ul>${a.regeln.map(([t, ok]) => `<li><span>${t}</span><b class="${ok ? 'ja' : 'nein'}">${ok ? 'Ja' : 'Nein'}</b></li>`).join('')}<li><span>RSI (14)</span><b>${zahl(a.rsi)}</b></li></ul></div>
+<div><h2>Letzte 72 Stunden</h2><svg viewBox="0 0 1000 240" preserveAspectRatio="none" role="img" aria-label="Kursverlauf der letzten 72 Stunden"><polyline points="${linie}"/></svg>
+<p class="top"><span>Tief ${zahl(lo, 0)} $</span><span>Hoch ${zahl(hi, 0)} $</span></p>
+<p>Gezählt: ${a.n} frühere Stunden mit Trend „${TREND[a.trend]}“ und RSI ${RSI[a.gruppe]}.</p></div></section>`;
+  } catch (fehler) {
+    console.warn('Keine Kurse:', fehler);
+    live.innerHTML = '<header><h1>Keine Daten</h1><p>Die Goldkurse sind gerade nicht erreichbar, deshalb gibt es kein Signal. Die Seite versucht es jede Minute erneut.</p></header>';
+  }
+}
+if (typeof document !== 'undefined') {
+  lade();
+  setInterval(lade, 60000);
+  // iPhone: nach dem Zurückkehren in die Seite sofort neu laden
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) lade(); });
+}
+</script></body></html>
