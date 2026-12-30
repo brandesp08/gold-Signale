@@ -1,7 +1,7 @@
 name: Signale aufs Handy
 on:
   schedule:
-    - cron: '2-59/15 * * * 0-5'   # alle 15 Minuten; GitHub kann verspätet starten
+    - cron: '1-59/5 * * * 0-5'   # alle 5 Minuten, damit das 15-Minuten-Signal möglichst früh kommt; GitHub startet oft verspätet
   workflow_dispatch:
     inputs:
       test:
