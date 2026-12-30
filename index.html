@@ -18,14 +18,21 @@ h2{font-size:26px;line-height:1.15;margin:0 0 12px}p{margin:0 0 12px;max-width:6
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:40px}
 ul{list-style:none;margin:0;padding:0}li{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid #26365f}
 .nein{color:#ff8a80}.ja{color:#5fdc93}svg{display:block;width:100%;height:220px;margin-bottom:12px}.kerzen{height:auto}.auf{fill:#5fdc93;stroke:#5fdc93}.ab{fill:#ff8a80;stroke:#ff8a80}.kurs{stroke:#6ea0ff;stroke-dasharray:4 4}.marke{fill:#1d3f94}.kerzen text{fill:#b9c6e6;font-size:13px}.kerzen .hell{fill:#fff;font-weight:700}.zeit{margin:12px 0 0}
-.tv{display:grid;grid-template-columns:2fr 1fr;gap:24px}.tv>div{min-height:520px}@media(max-width:800px){.tv{grid-template-columns:minmax(0,1fr)}}
+.tv>div{min-height:760px}.oben{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:32px}@media(max-width:800px){.oben{grid-template-columns:minmax(0,1fr)}}
 button{min-height:44px;padding:0 16px;border:1px solid #6ea0ff;background:transparent;color:#eef2fb;font:inherit;cursor:pointer}
 a:focus-visible,button:focus-visible{outline:3px solid #6ea0ff;outline-offset:1px}
 .kalender{min-height:460px}
+h1.klein-h1{font-size:32px;line-height:1.1;letter-spacing:0;margin:0 0 12px}h3{font-size:18px;line-height:1.3;margin:0 0 8px}.klein{font-size:14px;color:#b9c6e6}
+details{border-top:1px solid #26365f}summary{display:grid;grid-template-columns:1fr auto;gap:6px 12px;padding:12px 0;cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}summary:focus-visible{outline:3px solid #6ea0ff}
+.anteil{grid-column:1/-1;display:flex;gap:2px;height:22px}.anteil i{font-style:normal;font-size:13px;font-weight:700;line-height:22px;text-align:center;color:#04060c;overflow:hidden}.v{background:#ff8a80}.n{background:#8b98b8}.k{background:#5fdc93}
+details .two{padding:8px 0 24px;gap:24px 40px}.wert{margin-left:auto;color:#b9c6e6}li .wert+b{width:72px;text-align:right}.marken{margin:24px 0 16px;gap:24px 40px}.jetzt{background:#1d3f94;padding-inline:8px}
+.fazit strong.ja,.fazit strong.nein{display:block}.duo.fazit strong{font-size:clamp(24px,6.5vw,40px)}
 .knoepfe{display:flex;flex-wrap:wrap;gap:12px;max-width:none}.knopf{flex:1 1 260px;display:flex;align-items:center;justify-content:center;min-height:52px;padding:8px 16px;background:#6ea0ff;color:#04060c;font-weight:700;text-align:center;text-decoration:none}.zwei{background:transparent;color:#eef2fb;border:1px solid #6ea0ff}
 .feld{background:#0a1735}.gross{font-size:clamp(36px,9vw,56px);font-weight:700;line-height:1.1;margin:0}.warn{color:#ff8a80;font-weight:700}
 footer{background:#0c1f4d}
-</style></head><body><main id="live"><header><h1>Lädt …</h1><p>Goldkurse werden geholt.</p></header></main>
+</style></head><body><section class="feld"><h1 class="klein-h1">Technische Analyse Gold</h1><div class="oben"><div id="technik"><p>Lädt …</p></div>
+<div class="tvta"><h3>Zum Vergleich: TradingView</h3><div class="tradingview-widget-container"><div class="tradingview-widget-container__widget"></div><script src="https://s3.tradingview.com/external-embedding/embed-widget-technical-analysis.js" async>{"interval": "5m", "showIntervalTabs": true, "symbol": "OANDA:XAUUSD", "locale": "de_DE", "colorTheme": "dark", "theme": "dark", "width": "100%", "height": 430}</script></div></div></div></section>
+<main id="live"><header><h1>Lädt …</h1><p>Goldkurse werden geholt.</p></header></main>
 <section><h2>Wichtige US-Termine</h2><p>Kurz vor und nach diesen Terminen springt Gold oft stark. Dann lieber keinen neuen Trade eröffnen, denn der Stop-Loss kann schlechter ausgeführt werden.</p>
 <div class="tradingview-widget-container kalender"><div class="tradingview-widget-container__widget"></div><script src="https://s3.tradingview.com/external-embedding/embed-widget-events.js" async>{"colorTheme": "dark", "isTransparent": false, "locale": "de_DE", "countryFilter": "us", "importanceFilter": "1", "width": "100%", "height": 460}</script></div></section>
 <section class="feld"><h2>Mit Capital.com handeln</h2>
@@ -34,8 +41,8 @@ footer{background:#0c1f4d}
 <p>Beide Knöpfe öffnen die echte Seite des Anbieters. Bei TradingView verbindest du Capital.com einmal unter „Trade“ und kannst dann direkt im Chart Long oder Short gehen, auch mit dem Demokonto.</p>
 <p>Gib dein Passwort nur auf capital.com oder in der Capital.com-App ein. Diese Seite fragt nie danach. CFDs sind riskant, die meisten Privatanleger verlieren damit Geld.</p></section>
 <section><div id="protokoll"></div></section>
-<section><h2>TradingView live mit RSI und MACD</h2><p>Das Chart zeigt 5-Minuten-Kerzen, darunter RSI und MACD. Die Kauf- und Verkaufsanzeige von TradingView rechnet anders als das Signal oben. Beide können sich widersprechen.</p>
-<div class="tv"><div class="tradingview-widget-container"><div class="tradingview-widget-container__widget"></div><script src="https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js" async>{"interval": "5", "timezone": "Europe/Berlin", "studies": ["STD;RSI", "STD;MACD"], "height": 760, "symbol": "OANDA:XAUUSD", "locale": "de_DE", "colorTheme": "dark", "theme": "dark", "width": "100%"}</script></div><div class="tradingview-widget-container"><div class="tradingview-widget-container__widget"></div><script src="https://s3.tradingview.com/external-embedding/embed-widget-technical-analysis.js" async>{"interval": "5m", "showIntervalTabs": true, "symbol": "OANDA:XAUUSD", "locale": "de_DE", "colorTheme": "dark", "theme": "dark", "width": "100%", "height": 520}</script></div></div></section>
+<section><h2>TradingView live mit RSI und MACD</h2><p>Das Chart zeigt 5-Minuten-Kerzen, darunter RSI und MACD.</p>
+<div class="tv"><div class="tradingview-widget-container"><div class="tradingview-widget-container__widget"></div><script src="https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js" async>{"interval": "5", "timezone": "Europe/Berlin", "studies": ["STD;RSI", "STD;MACD"], "height": 760, "symbol": "OANDA:XAUUSD", "locale": "de_DE", "colorTheme": "dark", "theme": "dark", "width": "100%"}</script></div></div></section>
 <footer><h2>Etwas besser als ein Münzwurf, aber kein sicherer Gewinn</h2>
 <p>Im Test 2026 lagen Long-Signale nach 15 Minuten in 54,0 % von 8.875 Fällen richtig, Short-Signale in 55,2 % von nur 203 Fällen. Im Schnitt brachte ein Trade 0,17 $ je Unze. Schon ein Spread von 0,30 $ macht daraus einen Verlust.</p>
 <p>Die Prozentwerte zählen, was in den 12 Monaten bis zum 29.12.2026 in ähnlichen Lagen geschah. Nachrichten und Zinsentscheide sind nicht enthalten. PAXG kann etwas vom XAU/USD-Kurs deines Brokers abweichen. Keine Anlageberatung.</p></footer>
@@ -137,6 +144,83 @@ function kerzenChart(roh, c, uhr) {
 <p>Letzte 4 Stunden. Pfeil nach oben: Long-Signal. Pfeil nach unten: Short-Signal.</p>`;
 }
 
+// Technische Analyse: 26 Indikatoren je Zeitebene, k = [Zeit, Open, High, Low, Close, Volumen] als Zahlen
+const EBENEN = [['5m', '5 Minuten'], ['15m', '15 Minuten'], ['1h', '1 Stunde'], ['4h', '4 Stunden'], ['1d', '1 Tag']];
+function indikatoren(k) {
+  const N = k.length, L = N - 1, h = k.map(x => x[2]), l = k.map(x => x[3]), c = k.map(x => x[4]), v = k.map(x => x[5]);
+  const sma = (a, n, i = L) => { let s = 0; for (let j = i - n + 1; j <= i; j++) s += a[j]; return s / n; };
+  const hoch = (n, i = L) => Math.max(...h.slice(i - n + 1, i + 1)), tief = (n, i = L) => Math.min(...l.slice(i - n + 1, i + 1));
+  const wilder = a => ema(a, 27), dif = c.map((x, i) => i ? x - c[i - 1] : 0), urteil = (auf, ab) => auf ? 1 : ab ? -1 : 0;
+  const u = wilder(dif.map(x => Math.max(x, 0))), d = wilder(dif.map(x => Math.max(-x, 0))), rsi = u.map((x, i) => x + d[i] ? 100 * x / (x + d[i]) : 50);
+  const stochK = i => 100 * (c[i] - tief(14, i)) / ((hoch(14, i) - tief(14, i)) || 1), glatt = (f, i) => (f(i) + f(i - 1) + f(i - 2)) / 3;
+  const sk = i => glatt(stochK, i), sd = glatt(sk, L);
+  const tp = k.map(x => (x[2] + x[3] + x[4]) / 3), cci = i => { const m = sma(tp, 20, i); let s = 0; for (let j = i - 19; j <= i; j++) s += Math.abs(tp[j] - m); return (tp[i] - m) / (.015 * s / 20 || 1); };
+  const tr = k.map((x, i) => i ? Math.max(h[i], c[i - 1]) - Math.min(l[i], c[i - 1]) : h[i] - l[i]), atr = wilder(tr);
+  const up = h.map((x, i) => i ? x - h[i - 1] : 0), dn = l.map((x, i) => i ? l[i - 1] - x : 0);
+  const pdi = wilder(up.map((x, i) => x > dn[i] && x > 0 ? x : 0)).map((x, i) => 100 * x / (atr[i] || 1)), mdi = wilder(dn.map((x, i) => x > up[i] && x > 0 ? x : 0)).map((x, i) => 100 * x / (atr[i] || 1));
+  const adx = wilder(pdi.map((x, i) => 100 * Math.abs(x - mdi[i]) / ((x + mdi[i]) || 1)))[L];
+  const mitte = k.map(x => (x[2] + x[3]) / 2), ao = i => sma(mitte, 5, i) - sma(mitte, 34, i), mom = i => c[i] - c[i - 10];
+  const e26 = ema(c, 26), macd = ema(c, 12).map((x, i) => x - e26[i]), sig = ema(macd, 9)[L];
+  const srsi = i => { const f = rsi.slice(i - 13, i + 1), a = Math.min(...f), b = Math.max(...f); return 100 * (rsi[i] - a) / ((b - a) || 1); }, rk = i => glatt(srsi, i), rd = glatt(rk, L);
+  const auf50 = c[L] > ema(c, 50)[L], wr = i => -100 * (hoch(14, i) - c[i]) / ((hoch(14, i) - tief(14, i)) || 1);
+  const e13 = ema(c, 13), bull = i => h[i] - e13[i], bear = i => l[i] - e13[i];
+  const kauf = i => c[i] - Math.min(l[i], c[i - 1]), av = n => { let a = 0, b = 0; for (let i = N - n; i < N; i++) { a += kauf(i); b += tr[i]; } return a / (b || 1); }, uo = 100 * (4 * av(7) + 2 * av(14) + av(28)) / 7;
+  const osz = [
+    ['RSI (14)', rsi[L], urteil(rsi[L] < 30 && rsi[L] > rsi[L - 1], rsi[L] > 70 && rsi[L] < rsi[L - 1])],
+    ['Stochastik (14, 3, 3)', sk(L), urteil(sk(L) < 20 && sk(L) > sd, sk(L) > 80 && sk(L) < sd)],
+    ['CCI (20)', cci(L), urteil(cci(L) < -100 && cci(L) > cci(L - 1), cci(L) > 100 && cci(L) < cci(L - 1))],
+    ['ADX (14)', adx, urteil(adx > 20 && pdi[L] > mdi[L], adx > 20 && pdi[L] < mdi[L])],
+    ['Awesome Oscillator', ao(L), urteil(ao(L) > 0 && ao(L) > ao(L - 1), ao(L) < 0 && ao(L) < ao(L - 1))],
+    ['Momentum (10)', mom(L), urteil(mom(L) > mom(L - 1), mom(L) < mom(L - 1))],
+    ['MACD (12, 26, 9)', macd[L], urteil(macd[L] > sig, macd[L] < sig)],
+    ['Stochastik RSI', rk(L), urteil(!auf50 && rk(L) < 20 && rk(L) > rd, auf50 && rk(L) > 80 && rk(L) < rd)],
+    ['Williams %R (14)', wr(L), urteil(wr(L) < -80 && wr(L) > wr(L - 1), wr(L) > -20 && wr(L) < wr(L - 1))],
+    ['Bull/Bear Power (13)', bull(L) + bear(L), urteil(auf50 && bear(L) < 0 && bear(L) > bear(L - 1), !auf50 && bull(L) > 0 && bull(L) < bull(L - 1))],
+    ['Ultimate Oscillator', uo, urteil(uo > 70, uo < 30)]];
+  const zuKurs = x => Math.sign(c[L] - x), ma = [];
+  for (const n of [10, 20, 30, 50, 100, 200]) { const a = ema(c, n)[L], b = sma(c, n); ma.push(['EMA ' + n, a, zuKurs(a)], ['SMA ' + n, b, zuKurs(b)]); }
+  const mid = (n, i = L) => (hoch(n, i) + tief(n, i)) / 2, t9 = mid(9), k26 = mid(26), sa = (mid(9, L - 26) + mid(26, L - 26)) / 2, sb = mid(52, L - 26);
+  ma.push(['Ichimoku Basislinie', k26, urteil(sa > sb && k26 > sa && t9 > k26 && c[L] > t9, sa < sb && k26 < sa && t9 < k26 && c[L] < t9)]);
+  const vol = sma(v, 20), vw = vol ? sma(c.map((x, i) => x * v[i]), 20) / vol : c[L];
+  const wma = (f, n, i) => { let s = 0; for (let j = 0; j < n; j++) s += (n - j) * f(i - j); return s / (n * (n + 1) / 2); }, C = i => c[i], hull = wma(i => 2 * wma(C, 4, i) - wma(C, 9, i), 3, L);
+  ma.push(['VWMA (20)', vw, zuKurs(vw)], ['Hull MA (9)', hull, zuKurs(hull)]);
+  const mittel = a => a.reduce((s, x) => s + x[2], 0) / a.length, wert = (mittel(osz) + mittel(ma)) / 2, alle = [...osz, ...ma];
+  const zaehl = u => alle.filter(x => x[2] === u).length;
+  return { osz, ma, wert, kauf: zaehl(1), neutral: zaehl(0), verkauf: zaehl(-1), atr: atr[L], kurs: c[L] };
+}
+const URTEIL = w => w > .5 ? ['ja', 'Starker Kauf'] : w > .1 ? ['ja', 'Kauf'] : w < -.5 ? ['nein', 'Starker Verkauf'] : w < -.1 ? ['nein', 'Verkauf'] : ['', 'Neutral'];
+function marken(tag) {   // klassische Pivot-Punkte aus dem letzten abgeschlossenen Tag
+  const [, , h, l, c] = tag, p = (h + l + c) / 3;
+  return [['Widerstand 3', h + 2 * (p - l)], ['Widerstand 2', p + h - l], ['Widerstand 1', 2 * p - l], ['Pivot', p], ['Unterstützung 1', 2 * p - h], ['Unterstützung 2', p - h + l], ['Unterstützung 3', l - 2 * (h - p)]];
+}
+async function technik() {
+  const ziel = document.getElementById('technik');
+  try {
+    const daten = await Promise.all(EBENEN.map(async ([i]) => {
+      const a = await fetch(URL_KURSE.replace('interval=5m', 'interval=' + i), { cache: 'no-store', signal: AbortSignal.timeout(10000) });
+      if (!a.ok) throw Error('HTTP ' + a.status);
+      return (await a.json()).map(x => x.slice(0, 6).map(Number));
+    }));
+    const offen = [...ziel.querySelectorAll('details[open]')].map(x => x.id), e = daten.map(indikatoren), kurs = e[0].kurs, tage = daten[4];
+    const liste = a => a.map(([n, w, u]) => `<li><span>${n}</span><span class="wert">${zahl(w, 2)}</span><b class="${u > 0 ? 'ja' : u < 0 ? 'nein' : ''}">${u > 0 ? 'Kauf' : u < 0 ? 'Verkauf' : 'Neutral'}</b></li>`).join('');
+    const m = marken(tage[tage.length - 2]), reihe = [...m, ['Kurs jetzt', kurs]].sort((x, y) => y[1] - x[1]);
+    const [kk, kt] = URTEIL((e[0].wert + e[1].wert) / 2), [gk, gt] = URTEIL((e[3].wert + e[4].wert) / 2);
+    ziel.innerHTML = `<div class="duo fazit"><p>Kurzfristig<strong class="${kk}">${kt}</strong></p><p>Großer Trend<strong class="${gk}">${gt}</strong></p></div>
+<p>Kurzfristig sind 5 und 15 Minuten, der große Trend sind 4 Stunden und 1 Tag. Tippe auf eine Zeile für alle 26 Indikatoren.</p>
+${e.map((x, i) => { const [k, t] = URTEIL(x.wert); return `<details id="ta-${EBENEN[i][0]}"${offen.includes('ta-' + EBENEN[i][0]) ? ' open' : ''}><summary><span>${EBENEN[i][1]}</span><b class="${k}">${t}</b>
+<span class="anteil" role="img" aria-label="${x.verkauf} Verkauf, ${x.neutral} Neutral, ${x.kauf} Kauf"><i class="v" style="flex:${x.verkauf}">${x.verkauf || ''}</i><i class="n" style="flex:${x.neutral}">${x.neutral || ''}</i><i class="k" style="flex:${x.kauf}">${x.kauf || ''}</i></span></summary>
+<div class="two"><div><h3>Oszillatoren</h3><ul>${liste(x.osz)}</ul></div><div><h3>Gleitende Durchschnitte</h3><ul>${liste(x.ma)}</ul></div></div></details>`; }).join('')}
+<p class="klein">Balken: Zahl der Indikatoren für Verkauf (rot), Neutral (grau) und Kauf (grün).</p>
+<div class="two marken"><div><h3>Wichtige Kursmarken heute</h3><ul>${reihe.map(([n, w]) => `<li${n === 'Kurs jetzt' ? ' class="jetzt"' : ''}><span>${n}</span><b>${zahl(w, 1)} $</b></li>`).join('')}</ul></div>
+<div><h3>Schwankung und Spanne</h3><ul><li><span>Übliche Spanne je 5 Minuten</span><b>${zahl(e[0].atr, 1)} $</b></li><li><span>Übliche Spanne je Stunde</span><b>${zahl(e[2].atr, 1)} $</b></li><li><span>Übliche Spanne je Tag</span><b>${zahl(e[4].atr, 1)} $</b></li>
+<li><span>Hoch der letzten 20 Tage</span><b>${zahl(Math.max(...tage.slice(-20).map(x => x[2])), 1)} $</b></li><li><span>Tief der letzten 20 Tage</span><b>${zahl(Math.min(...tage.slice(-20).map(x => x[3])), 1)} $</b></li></ul></div></div>
+<p class="klein">Die Analyse beschreibt den bisherigen Verlauf und ist keine Vorhersage. Diese Gesamtwertung traf 2026 auf der Stunden-Ebene nur in 48,7 % der Fälle die Richtung der nächsten Stunde. Kurse: PAXG, Abweichungen zu TradingView sind möglich.</p>`;
+  } catch (fehler) {
+    console.warn('Technische Analyse:', fehler);
+    ziel.innerHTML = '<p>Die Kurse sind gerade nicht erreichbar. Die Seite versucht es gleich erneut.</p>';
+  }
+}
+
 async function lade() {
   const live = document.getElementById('live');
   try {
@@ -171,7 +255,9 @@ if (typeof document !== 'undefined') {
   zeigeProtokoll();
   lade();
   setInterval(lade, 15000);
+  technik();
+  setInterval(technik, 60000);
   // iPhone: nach dem Zurückkehren in die Seite sofort neu laden
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) lade(); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { lade(); technik(); } });
 }
 </script></body></html>
