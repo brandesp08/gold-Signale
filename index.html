@@ -22,9 +22,12 @@ form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px}la
 input,select{display:block;width:100%;height:46px;margin-top:4px;padding:0 12px;border:1px solid #8d8d85;border-radius:0;background:#fff;color:#101418;font:inherit}
 button{min-height:44px;padding:0 16px;border:1px solid #101418;background:#fff;color:#101418;font:inherit;cursor:pointer}
 input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid #ffd84a;outline-offset:1px}
+button#test-start{background:#101418;color:#fff;font-weight:700}.kurve{height:180px}.kurve line{stroke:#9a9a92;stroke-width:1.5;vector-effect:non-scaling-stroke}
 .feld{background:#f1f1ec}.gross{font-size:clamp(36px,9vw,56px);font-weight:700;line-height:1.1;margin:0}.warn{color:#b3261e;font-weight:700}
 footer{background:#101418;color:#fff}
 </style></head><body><main id="live"><header><h1>Lädt …</h1><p>Goldkurse werden geholt.</p></header></main>
+<section class="feld"><h2>100 Trades im Schnelltest</h2><p>Die Website spielt 100 Trades mit echten Goldkursen ab dem 01.09.2026 nach, mit 10.000 $ Spielgeld und denselben Regeln wie das Demokonto. Die Wahrscheinlichkeiten stammen nur aus der Zeit davor.</p>
+<p><button id="test-start" type="button">100 Trades jetzt machen</button></p><div id="test-ergebnis" aria-live="polite"></div></section>
 <section><div id="demo"><h2>Automatisches Demokonto</h2><p>Lädt …</p></div></section>
 <section class="feld"><div class="two"><div><h2>Wie groß darf die Position sein?</h2>
 <p>Trag die Kurse aus deiner Broker-App ein. Zum Start stehen hier Beispielwerte.</p>
@@ -58,7 +61,7 @@ function marktZu(ms) {
   const d = new Date(ms), t = d.getUTCDay(), h = d.getUTCHours();
   return t === 6 || (t === 5 && h >= 21) || (t === 0 && h < 23);
 }
-function analyse(c) {
+function analyse(c, tabelle = TABELLE, basis = BASIS) {
   const z = a => a[a.length - 1], k = z(c), [e9, e21, e50, e200] = [9, 21, 50, 200].map(n => z(ema(c, n)));
   const e26 = ema(c, 26), macd = ema(c, 12).map((v, i) => v - e26[i]);
   const auf = z(ema(c.map((v, i) => i ? Math.max(v - c[i - 1], 0) : 0), 27));
@@ -68,8 +71,8 @@ function analyse(c) {
     ['Kurs über EMA 200', k > e200], ['MACD über Signallinie', z(macd) > z(ema(macd, 9))]];
   const p = regeln.filter(r => r[1]).length, trend = p <= 1 ? 0 : p <= 3 ? 1 : 2;
   const gruppe = rsi < 30 ? 0 : rsi < 45 ? 1 : rsi <= 55 ? 2 : rsi <= 70 ? 3 : 4;
-  const [hoch, n] = TABELLE[trend + ',' + gruppe] || [0, 0];
-  const steigen = 100 * (hoch + 100 * BASIS) / (n + 100);   // kleine Gruppen zur Mitte ziehen
+  const [hoch, n] = tabelle[trend + ',' + gruppe] || [0, 0];
+  const steigen = 100 * (hoch + 100 * basis) / (n + 100);   // kleine Gruppen zur Mitte ziehen
   const signal = steigen >= SCHWELLE ? 'Kaufen' : 100 - steigen >= SCHWELLE ? 'Verkaufen' : 'Abwarten';
   return { signal, steigen, trend, rsi, gruppe, n, regeln };
 }
@@ -156,17 +159,17 @@ ${liste.length ? `<button id="p-weg" type="button">${loeschen ? 'Wirklich alles 
 // Automatisches Demokonto: rechnet ab DEMO_START jede Stunde aus echten Kerzen nach, nur mit Spielgeld.
 // Einstieg zum Stundenschluss, Ausstieg nach 1 Stunde oder am Stop-Loss (1 ATR), 1 % Risiko, Pause ab 3 % Tagesverlust.
 const DEMO_START = Date.UTC(2026, 11, 30, 14) / 1000, DEMO_GELD = 10000;
-function simuliere(k, start, spread) {   // k: [Startzeit s, Open, High, Low, Close], nur fertige Kerzen
+function simuliere(k, start, spread, tabelle, basis, hoechstens = Infinity) {   // k: [Startzeit s, Open, High, Low, Close], nur fertige Kerzen
   const c = k.map(x => x[4]), tr = k.map((x, i) => i ? Math.max(x[2], c[i - 1]) - Math.min(x[3], c[i - 1]) : x[2] - x[3]);
   let geld = DEMO_GELD, tag = '', tagStart = geld, offen = null;
   const trades = [];
-  for (let i = 300; i < k.length; i++) {
+  for (let i = 300; i < k.length && trades.length < hoechstens; i++) {
     const t = k[i][0] + 3600;
     if (t < start || marktZu(t * 1000)) continue;
     const heute = new Date(t * 1000).toISOString().slice(0, 10);
     if (heute !== tag) { tag = heute; tagStart = geld; }
     if (geld <= tagStart * .97) continue;
-    const { signal } = analyse(c.slice(Math.max(0, i - 998), i + 1));
+    const { signal } = analyse(c.slice(Math.max(0, i - 998), i + 1), tabelle, basis);
     if (signal === 'Abwarten') continue;
     const kauf = signal === 'Kaufen', atr = tr.slice(i - 13, i + 1).reduce((a, b) => a + b) / 14;
     const n = k[i + 1];
@@ -179,21 +182,25 @@ function simuliere(k, start, spread) {   // k: [Startzeit s, Open, High, Low, Cl
   }
   return { geld, trades, offen };
 }
+async function holeKerzen(ab, bis) {   // fertige Stundenkerzen von ab bis bis (s)
+  const neu = [];
+  while (ab < bis) {
+    const a = await fetch(URL_KURSE + '&startTime=' + ab * 1000);
+    if (!a.ok) throw Error('HTTP ' + a.status);
+    const teil = await a.json();
+    if (!teil.length) break;
+    neu.push(...teil.filter(x => x[6] < Date.now()).map(x => [x[0] / 1000, +x[1], +x[2], +x[3], +x[4]]));
+    ab = teil[teil.length - 1][0] / 1000 + 3600;
+  }
+  return neu;
+}
 let demoKerzen = [];
 async function demo() {
   const ziel = document.getElementById('demo');
   try {
     const jetzt = Math.floor(Date.now() / 3600e3) * 3600, letzte = demoKerzen.length ? demoKerzen[demoKerzen.length - 1][0] : 0;
     if (letzte < jetzt - 3600) {
-      const neu = [];
-      for (let ab = letzte ? letzte + 3600 : DEMO_START - 1000 * 3600; ab < jetzt;) {
-        const a = await fetch(URL_KURSE + '&startTime=' + ab * 1000);
-        if (!a.ok) throw Error('HTTP ' + a.status);
-        const teil = await a.json();
-        if (!teil.length) break;
-        neu.push(...teil.filter(x => x[6] < Date.now()).map(x => [x[0] / 1000, +x[1], +x[2], +x[3], +x[4]]));
-        ab = teil[teil.length - 1][0] / 1000 + 3600;
-      }
+      const neu = await holeKerzen(letzte ? letzte + 3600 : DEMO_START - 1000 * 3600, jetzt);
       const ende = demoKerzen.length ? demoKerzen[demoKerzen.length - 1][0] : 0;
       demoKerzen = demoKerzen.concat(neu.filter(x => x[0] > ende));
     }
@@ -209,6 +216,40 @@ async function demo() {
     console.warn('Demokonto:', fehler);
     ziel.innerHTML = '<h2>Automatisches Demokonto</h2><p>Die Kurse sind gerade nicht erreichbar. Die Seite versucht es jede Minute erneut.</p>';
   }
+}
+
+// Schnelltest: die ersten 100 Trades ab 1. September 2026. Die Quoten stammen nur aus den 12 Monaten davor.
+const TEST_START = Date.UTC(2026, 8, 1) / 1000, TEST_BASIS = 0.5168;
+const TEST_TABELLE = {"1,1": [46, 79], "2,3": [865, 1688], "2,4": [341, 623], "2,2": [262, 520], "1,2": [506, 968], "0,1": [733, 1438], "0,0": [191, 355], "0,2": [200, 393], "1,3": [37, 91]};
+let testKerzen = null;
+async function schnelltest() {
+  const ziel = document.getElementById('test-ergebnis'), knopf = document.getElementById('test-start');
+  knopf.disabled = true; knopf.textContent = 'Handelt …';
+  try {
+    testKerzen ??= await holeKerzen(TEST_START - 1000 * 3600, Math.floor(Date.now() / 3600e3) * 3600);
+    const sp = lies(feld('spread').value), spread = Number.isFinite(sp) ? sp : .3;
+    const { geld, trades } = simuliere(testKerzen, TEST_START, spread, TEST_TABELLE, TEST_BASIS, 100);
+    if (!trades.length) throw Error('keine Trades');
+    const plus = geld - DEMO_GELD, vz = x => (x < 0 ? '−' : '+') + zahl(Math.abs(x), 2), kurve = [DEMO_GELD, ...trades.map(x => x.geld)];
+    let hoch = 0, rueck = 0;
+    for (const g of kurve) { hoch = Math.max(hoch, g); rueck = Math.max(rueck, 100 * (1 - g / hoch)); }
+    const lo = Math.min(...kurve), hi = Math.max(...kurve), y = g => (170 - 160 * (g - lo) / ((hi - lo) || 1)).toFixed(1);
+    const tag = t => new Date(t * 1000).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' });
+    const wie = n => trades.filter(x => x.signal === n).length;
+    ziel.innerHTML = `<p class="gross">${zahl(geld, 2)} $</p><p><b class="${plus < 0 ? 'nein' : 'ja'}">${vz(plus)} $</b> nach ${trades.length} Trades, vom ${tag(trades[0].t)} bis ${tag(trades[trades.length - 1].t)}.</p>
+<svg class="kurve" viewBox="0 0 1000 180" preserveAspectRatio="none" role="img" aria-label="Kontostand von ${zahl(DEMO_GELD, 0)} bis ${zahl(geld, 0)} Dollar"><line x1="0" x2="1000" y1="${y(DEMO_GELD)}" y2="${y(DEMO_GELD)}"/><polyline points="${kurve.map((g, i) => (1000 * i / (kurve.length - 1)).toFixed(1) + ',' + y(g)).join(' ')}"/></svg>
+<p>Schwarz: Kontostand. Grau: Startgeld.</p>
+<ul><li><span>Mit Gewinn</span><b>${trades.filter(x => x.gewinn > 0).length} von ${trades.length}</b></li><li><span>Käufe / Verkäufe</span><b>${wie('Kaufen')} / ${wie('Verkaufen')}</b></li>
+<li><span>Am Stop-Loss beendet</span><b>${trades.filter(x => x.gestoppt).length}</b></li><li><span>Größter Rückgang</span><b>−${zahl(rueck)} %</b></li></ul>
+<p><b>Der September war ein Glücksfall.</b> Mit 34 verschiedenen Startmonaten seit 2024 endeten nur 16 von 34 Läufen im Plus, im Schnitt mit etwa −55 $ (Spread 0,30 $). Der schlechteste verlor 1.280 $, der beste gewann 1.217 $.</p>
+<p>Änderst du den Spread im Rechner, tippe noch einmal.</p>`;
+    knopf.textContent = 'Noch einmal rechnen';
+  } catch (fehler) {
+    console.warn('Schnelltest:', fehler);
+    ziel.innerHTML = '<p>Die Kurse sind gerade nicht erreichbar. Versuch es gleich noch einmal.</p>';
+    knopf.textContent = '100 Trades jetzt machen';
+  }
+  knopf.disabled = false;
 }
 
 async function lade() {
@@ -249,6 +290,7 @@ if (typeof document !== 'undefined') {
   zeigeRechner(); zeigeProtokoll();
   fetch('https://data-api.binance.vision/api/v3/ticker/price?symbol=EURUSDT').then(r => r.json())
     .then(k => { euro = +k.price || 0; zeigeRechner(); }).catch(() => {});
+  document.getElementById('test-start').addEventListener('click', schnelltest);
   const alles = () => { lade(); demo(); };
   alles();
   setInterval(alles, 60000);
