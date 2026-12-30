@@ -1,8 +1,8 @@
 # Gold-Signal
 
-Zeigt für die nächste Stunde Kaufen, Verkaufen oder Abwarten für Gold, mit Wahrscheinlichkeit für Steigen und Fallen. Dazu ein TradingView-Chart mit RSI und MACD.
+Zeigt alle 5 Minuten Buy = Long, Sell = Short oder Abwarten für Gold, mit Wahrscheinlichkeit für die nächsten 15 Minuten. Dazu ein TradingView-Chart mit RSI und MACD.
 
 - `index.html`: Website, läuft komplett im Browser (auch auf dem iPhone), mit Kalender für US-Termine, Risiko-Rechner und Signal-Protokoll
-- `gold.py`: Signal und Chart als Python-Programm, ohne Rechner und Protokoll, Start mit `python gold.py`
+- `gold.py`: ältere 1-Stunden-Version als Python-Programm, Start mit `python gold.py`
 
-Kurse: PAXG/USDT von Binance. Im Test 2026 lagen Kaufsignale in 52,1 % und Verkaufssignale in 50,5 % der Fälle richtig, vor Spread und Gebühren. Keine Anlageberatung.
+Kurse: PAXG/USDT von Binance. Im Test 2026 lagen Long-Signale in 54,0 % der Fälle richtig, vor Spread und Gebühren. Keine Anlageberatung.
