@@ -4,30 +4,31 @@
 <meta name="apple-mobile-web-app-title" content="Gold-Signal">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0c1f4d">
 <style>
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:#fff;color:#101418;font:16px/1.55 Manrope,system-ui,sans-serif;color-scheme:light}
+body{margin:0;background:#04060c;color:#eef2fb;font:16px/1.55 Manrope,system-ui,sans-serif;color-scheme:dark}
 header,section,footer{padding:32px max(16px,calc(50vw - 540px))}
-header{background:#ffd84a}.kaufen{background:#8fd9a8}.verkaufen{background:#ff9d8f}.markt{background:#d8d8d4}
+header{background:#0c1f4d}.kaufen h1{color:#5fdc93}.verkaufen h1{color:#ff8a80}
 h1{font-size:clamp(44px,11vw,92px);line-height:1;margin:8px 0 16px;letter-spacing:-.03em}
 h2{font-size:26px;line-height:1.15;margin:0 0 12px}p{margin:0 0 12px;max-width:68ch}
 .top,.duo{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 24px;max-width:none}
 .duo p{margin:8px 0}.duo p+p{text-align:right}.duo strong{display:block;font-size:clamp(36px,9vw,60px);line-height:1.1}
-.split{height:20px;background:#fff}.split i{display:block;height:100%;background:#101418}
+.split{height:20px;background:#04060c}.split i{display:block;height:100%;background:#6ea0ff}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:40px}
-ul{list-style:none;margin:0;padding:0}li{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid #d8d8d4}
-.nein{color:#b3261e}.ja{color:#1b6b3a}svg{display:block;width:100%;height:220px;margin-bottom:12px}polyline{fill:none;stroke:#101418;stroke-width:2.5;vector-effect:non-scaling-stroke}
+ul{list-style:none;margin:0;padding:0}li{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid #26365f}
+.nein{color:#ff8a80}.ja{color:#5fdc93}svg{display:block;width:100%;height:220px;margin-bottom:12px}polyline{fill:none;stroke:#6ea0ff;stroke-width:2.5;vector-effect:non-scaling-stroke}
 .tv{display:grid;grid-template-columns:2fr 1fr;gap:24px}.tv>div{min-height:520px}@media(max-width:800px){.tv{grid-template-columns:minmax(0,1fr)}}
 form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px}label{font-size:15px}
-input,select{display:block;width:100%;height:46px;margin-top:4px;padding:0 12px;border:1px solid #8d8d85;border-radius:0;background:#fff;color:#101418;font:inherit}
-button{min-height:44px;padding:0 16px;border:1px solid #101418;background:#fff;color:#101418;font:inherit;cursor:pointer}
-input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid #ffd84a;outline-offset:1px}
+input,select{display:block;width:100%;height:46px;margin-top:4px;padding:0 12px;border:1px solid #5a6fa3;border-radius:0;background:#04060c;color:#eef2fb;font:inherit}
+button{min-height:44px;padding:0 16px;border:1px solid #6ea0ff;background:transparent;color:#eef2fb;font:inherit;cursor:pointer}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid #6ea0ff;outline-offset:1px}
 .kalender{min-height:460px}
-.feld{background:#f1f1ec}.gross{font-size:clamp(36px,9vw,56px);font-weight:700;line-height:1.1;margin:0}.warn{color:#b3261e;font-weight:700}
-footer{background:#101418;color:#fff}
+.feld{background:#0a1735}.gross{font-size:clamp(36px,9vw,56px);font-weight:700;line-height:1.1;margin:0}.warn{color:#ff8a80;font-weight:700}
+footer{background:#0c1f4d}
 </style></head><body><main id="live"><header><h1>Lädt …</h1><p>Goldkurse werden geholt.</p></header></main>
 <section><h2>Wichtige US-Termine</h2><p>Kurz vor und nach diesen Terminen springt Gold oft stark. Dann lieber keinen neuen Trade eröffnen, denn der Stop-Loss kann schlechter ausgeführt werden.</p>
-<div class="tradingview-widget-container kalender"><div class="tradingview-widget-container__widget"></div><script src="https://s3.tradingview.com/external-embedding/embed-widget-events.js" async>{"colorTheme": "light", "isTransparent": false, "locale": "de_DE", "countryFilter": "us", "importanceFilter": "1", "width": "100%", "height": 460}</script></div></section>
+<div class="tradingview-widget-container kalender"><div class="tradingview-widget-container__widget"></div><script src="https://s3.tradingview.com/external-embedding/embed-widget-events.js" async>{"colorTheme": "dark", "isTransparent": false, "locale": "de_DE", "countryFilter": "us", "importanceFilter": "1", "width": "100%", "height": 460}</script></div></section>
 <section class="feld"><div class="two"><div><h2>Wie groß darf die Position sein?</h2>
 <p>Trag die Kurse aus deiner Broker-App ein. Zum Start stehen hier Beispielwerte.</p>
 <form id="rechner">
@@ -41,7 +42,7 @@ footer{background:#101418;color:#fff}
 </form></div><div id="ergebnis" aria-live="polite"></div></div></section>
 <section><div id="protokoll"></div></section>
 <section><h2>TradingView live mit RSI und MACD</h2><p>Das Chart zeigt Stundenkerzen, darunter RSI und MACD. Die Kauf- und Verkaufsanzeige von TradingView rechnet anders als das Signal oben. Beide können sich widersprechen.</p>
-<div class="tv"><div class="tradingview-widget-container"><div class="tradingview-widget-container__widget"></div><script src="https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js" async>{"interval": "60", "timezone": "Europe/Berlin", "studies": ["STD;RSI", "STD;MACD"], "height": 760, "symbol": "OANDA:XAUUSD", "locale": "de_DE", "colorTheme": "light", "theme": "light", "width": "100%"}</script></div><div class="tradingview-widget-container"><div class="tradingview-widget-container__widget"></div><script src="https://s3.tradingview.com/external-embedding/embed-widget-technical-analysis.js" async>{"interval": "1h", "showIntervalTabs": true, "symbol": "OANDA:XAUUSD", "locale": "de_DE", "colorTheme": "light", "theme": "light", "width": "100%", "height": 520}</script></div></div></section>
+<div class="tv"><div class="tradingview-widget-container"><div class="tradingview-widget-container__widget"></div><script src="https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js" async>{"interval": "60", "timezone": "Europe/Berlin", "studies": ["STD;RSI", "STD;MACD"], "height": 760, "symbol": "OANDA:XAUUSD", "locale": "de_DE", "colorTheme": "dark", "theme": "dark", "width": "100%"}</script></div><div class="tradingview-widget-container"><div class="tradingview-widget-container__widget"></div><script src="https://s3.tradingview.com/external-embedding/embed-widget-technical-analysis.js" async>{"interval": "1h", "showIntervalTabs": true, "symbol": "OANDA:XAUUSD", "locale": "de_DE", "colorTheme": "dark", "theme": "dark", "width": "100%", "height": 520}</script></div></div></section>
 <footer><h2>Im Test 2026 kaum besser als ein Münzwurf</h2>
 <p>Kaufsignale lagen in 52,1 % von 1.346 Fällen richtig, Verkaufssignale in 50,5 % von 91 Fällen. Spread und Gebühren sind noch nicht abgezogen. Damit wäre ein Gewinn allein mit diesem Signal nicht zu erwarten.</p>
 <p>Die Prozentwerte zählen, was zwischen 29.12.2025 und 29.12.2026 in ähnlichen Stunden geschah. Nachrichten und Zinsentscheide sind nicht enthalten. PAXG kann etwas vom XAU/USD-Kurs deines Brokers abweichen. Keine Anlageberatung.</p></footer>
