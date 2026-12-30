@@ -51,7 +51,7 @@ footer{background:#0c1f4d}
 <details class="teil" id="t-live"><summary><h2>5-Minuten-Signal</h2><span id="k-live"></span></summary><div class="inhalt"><p>Kurzfristiges Zweitsignal für die nächsten 15 Minuten. Es kann der Antwort ganz oben widersprechen. Nach Spread hat es im Test Verlust gemacht.</p><div id="live"></div><div id="protokoll"></div></div></details>
 </section>
 <footer><h2>Kein sicherer Gewinn</h2>
-<p>Die Antwort ganz oben kommt von der Strategie „Trend-Ausbruch“. Im Test waren 47 % ihrer 768 Trades im Plus. Gewonnen hat sie 2025 und 2026, verloren in den vier Jahren davor.</p>
+<p>Die Antwort ganz oben war im Test von 2021 bis 2026 bei 79 % der 268 Trades im Plus. Verluste waren im Schnitt gut doppelt so groß wie Gewinne. 2026 blieben nur 4,3 % Gewinn. Für die Zukunft ist das keine Garantie.</p>
 <p>Das 5-Minuten-Signal lag 2026 bei Long in 54,0 % von 8.875 Fällen richtig, bei Short in 55,2 % von nur 203 Fällen. Im Schnitt brachte ein Trade 0,17 $ je Unze, weniger als ein üblicher Spread von 0,30 $.</p>
 <p>Nachrichten und Zinsentscheide sind nicht enthalten. Die Kurse sind PAXG und weichen etwas vom XAU/USD-Kurs deines Brokers ab. Keine Anlageberatung.</p></footer>
 <script>
@@ -224,66 +224,78 @@ ${e.map((x, i) => { const [k, t] = URTEIL(x.wert); return `<details id="ta-${EBE
   }
 }
 
-// Trend-Ausbruch auf Stundenkerzen: Schlusskurs über dem Vortageshoch und über EMA 200 = Long, Spiegelbild = Short.
-// Ausstieg nach 24 Handelsstunden oder am Stop-Loss (4 ATR). Ein Handelstag beginnt um 23 Uhr UTC.
-const HALTEN = 24, STOP_ATR = 4;
-async function holeStunden() {   // die letzten 2000 Stundenkerzen, laufende zuletzt
+// Kaufen: Kurslücke nach oben (Fair Value Gap) auf 4-Stunden-Kerzen, Schlusskurs über dem 50-Tage-Trend (EMA 287 der 4-Stunden-Kerzen).
+// Verkaufen: EMA 50 fällt auf Stundenkerzen unter EMA 200. Immer nur ein Trade; Stop-Loss, Gewinnziel und Haltedauer je Richtung in REGEL.
+const REGEL = { 1: { stop: 4, ziel: 2, halten: 288 }, '-1': { stop: 5, ziel: 2, halten: 96 } }, STUNDE = 3600e3, VORLAUF = 3400;
+const offenUm = ms => { const d = new Date(ms), w = d.getUTCDay(), h = d.getUTCHours(); return !(w === 6 || (w === 5 && h >= 21) || (w === 0 && h < 23)); };
+let alteSeiten = null;
+async function holeStunden() {   // rund 10.000 Stundenkerzen, laufende zuletzt
   const url = URL_KURSE.replace('interval=5m', 'interval=1h'), lies = async u => {
     const a = await fetch(u, { cache: 'no-store', signal: AbortSignal.timeout(10000) });
     if (!a.ok) throw Error('HTTP ' + a.status);
     return a.json();
   };
-  const neu = await lies(url), alt = await lies(url + '&endTime=' + (neu[0][0] - 1));
-  return [...alt, ...neu];
-}
-function ausbruch(roh, ab = 700) {   // roh: fertige Kerzen [Zeit ms, O, H, L, C]
-  const k = roh.map(x => x.slice(0, 5).map(Number)).filter(([t]) => { const d = new Date(t), w = d.getUTCDay(), h = d.getUTCHours(); return !(w === 6 || (w === 5 && h >= 21) || (w === 0 && h < 23)); });
-  const c = k.map(x => x[4]), e = ema(c, 200), atr = ema(k.map((x, i) => i ? Math.max(x[2], c[i - 1]) - Math.min(x[3], c[i - 1]) : x[2] - x[3]), 27);
-  const tage = [], nr = [];
-  k.forEach(x => {
-    const t = Math.floor((x[0] + 3600e3) / 864e5), l = tage[tage.length - 1];
-    if (!l || l.t !== t) tage.push({ t, h: x[2], l: x[3] }); else { l.h = Math.max(l.h, x[2]); l.l = Math.min(l.l, x[3]); }
-    nr.push(tage.length - 1);
-  });
-  const trades = [];
-  for (let i = ab; i < k.length; i++) {
-    const v = tage[nr[i] - 1];
-    if (!v) continue;
-    const s = c[i] > v.h && c[i - 1] <= v.h && c[i] > e[i] ? 1 : c[i] < v.l && c[i - 1] >= v.l && c[i] <= e[i] ? -1 : 0;
-    if (!s) continue;
-    const stop = c[i] - s * STOP_ATR * atr[i], t = { s, start: k[i][0] + 3600e3, kurs: c[i], stop, ende: null };
-    trades.push(t);
-    let j = i + 1;
-    for (; j < k.length && j <= i + HALTEN; j++) {
-      if (s > 0 ? k[j][3] <= stop : k[j][2] >= stop) { Object.assign(t, { ende: k[j][0] + 3600e3, raus: stop, gestoppt: true }); break; }
-      if (j === i + HALTEN) Object.assign(t, { ende: k[j][0] + 3600e3, raus: c[j], gestoppt: false });
-    }
-    if (t.ende === null) { t.rest = i + HALTEN - k.length + 1; break; }
-    i = (t.gestoppt ? j : i + HALTEN) - 1;
+  const neu = await lies(url);
+  if (!alteSeiten || alteSeiten.bis !== neu[0][0]) {
+    const seiten = await Promise.all([9, 8, 7, 6, 5, 4, 3, 2, 1].map(n => lies(`${url}&startTime=${neu[0][0] - n * 1000 * STUNDE}&endTime=${neu[0][0] - (n - 1) * 1000 * STUNDE - 1}`)));
+    alteSeiten = { bis: neu[0][0], k: seiten.flat() };
   }
-  const heute = Math.floor((k[k.length - 1][0] + 7200e3) / 864e5), l = tage[tage.length - 1], vortag = l.t < heute ? l : tage[tage.length - 2];
-  return { trades, hoch: vortag.h, tief: vortag.l, ema: e[e.length - 1], kurs: c[c.length - 1] };
+  return [...alteSeiten.k, ...neu];
+}
+function handel(roh, ab = VORLAUF) {   // roh: fertige Stundenkerzen [Zeit ms, O, H, L, C]
+  const k = roh.map(x => x.slice(0, 5).map(Number)).filter(x => offenUm(x[0]));
+  const spanne = q => ema(q.map((x, i) => i ? Math.max(x[2], q[i - 1][4]) - Math.min(x[3], q[i - 1][4]) : x[2] - x[3]), 27);
+  const v = [], nr = [];   // 4-Stunden-Kerzen
+  for (const x of k) {
+    const t = Math.floor(x[0] / (4 * STUNDE)) * 4 * STUNDE, l = v[v.length - 1];
+    if (!l || l[0] !== t) v.push([t, x[1], x[2], x[3], x[4]]); else { l[2] = Math.max(l[2], x[2]); l[3] = Math.min(l[3], x[3]); l[4] = x[4]; }
+    nr.push(v.length - 1);
+  }
+  const trend = ema(v.map(x => x[4]), 287), atr4 = spanne(v), c = k.map(x => x[4]), e50 = ema(c, 50), e200 = ema(c, 200), atr1 = spanne(k), trades = [];
+  for (let i = ab, t = null; i < k.length; i++) {
+    if (t) {
+      const [zeit, o, h, l, s] = k[i], stop = t.s > 0 ? l <= t.stop : h >= t.stop, ziel = t.s > 0 ? h >= t.ziel : l <= t.ziel;
+      t.rest--;
+      if (stop || ziel || !t.rest) {
+        Object.assign(t, { ende: zeit + STUNDE, wie: stop ? 'Stop-Loss' : ziel ? 'Ziel' : 'Zeit', raus: stop ? (t.s > 0 ? Math.min(t.stop, o) : Math.max(t.stop, o)) : ziel ? t.ziel : s });
+        t = null;
+      }
+    }
+    if (t || !offenUm(k[i][0] + STUNDE)) continue;   // vor dem Wochenende nicht einsteigen
+    const n = nr[i], fertig4 = (k[i][0] + STUNDE) % (4 * STUNDE) === 0;
+    const kauf = fertig4 && v[n][3] > v[n - 2][2] && v[n - 1][4] > v[n - 2][2] && v[n][4] > trend[n];
+    const verkauf = e50[i] <= e200[i] && e50[i - 1] > e200[i - 1];
+    if (!kauf && !verkauf) continue;
+    const s = kauf ? 1 : -1, a = kauf ? atr4[n] : atr1[i], r = REGEL[s];
+    t = { s, start: k[i][0] + STUNDE, kurs: c[i], stop: c[i] - s * r.stop * a, ziel: c[i] + s * r.ziel * a, rest: r.halten, ende: null };
+    trades.push(t);
+  }
+  const m = v.length - 1, i = k.length - 1;
+  return { trades, trend: trend[m], ueberTrend: c[i] > trend[m], kreuzMoeglich: e50[i] > e200[i] };
 }
 async function strategie() {
   const ziel = document.getElementById('strategie');
   try {
-    const roh = await holeStunden(), fertig = roh.filter(x => x[6] < Date.now()), a = ausbruch(fertig), kurs = +roh[roh.length - 1][4];
+    const roh = await holeStunden(), fertig = roh.filter(x => x[6] < Date.now()), a = handel(fertig), kurs = +roh[roh.length - 1][4];
     if (Date.now() - fertig[fertig.length - 1][0] > 3 * 3600e3) throw Error('Kurse veraltet');
-    const t = a.trades[a.trades.length - 1], offen = t && t.ende === null, auf = a.kurs > a.ema;
+    const t = a.trades[a.trades.length - 1], offen = t && t.ende === null;
     const zeit = ms => new Date(ms).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
     const proz = x => (x < 0 ? '−' : '+') + zahl(Math.abs(x), 2) + ' %', name = s => s > 0 ? 'Kaufen (Long)' : 'Verkaufen (Short)';
     const zu = marktZu(Date.now()), frisch = offen && !zu && Date.now() - t.start <= 2 * 3600e3, wahl = frisch ? t.s : 0;
     const licht = [[1, 'Kaufen', 'Long'], [0, 'Abwarten', ''], [-1, 'Verkaufen', 'Short']].map(([w, x, y]) => `<span class="${w === wahl ? 'an ' + (w > 0 ? 'k' : w < 0 ? 'v' : 'n') : ''}"${w === wahl ? ' aria-current="true"' : ''}>${x}${y ? `<small>${y}</small>` : ''}</span>`).join('');
-    const marke = auf ? a.hoch : a.tief, ziele = auf ? `<b>Kaufen</b> erst, wenn eine Stundenkerze über <b>${zahl(marke, 1)} $</b> schließt.` : `<b>Verkaufen</b> erst, wenn eine Stundenkerze unter <b>${zahl(marke, 1)} $</b> schließt.`;
+    const ziele = (a.ueberTrend ? 'Der große Trend zeigt aufwärts. <b>Kaufen</b> kommt, sobald der Kurs auf 4-Stunden-Kerzen mit Schwung nach oben springt.' : `<b>Kaufen</b> kommt erst wieder infrage, wenn Gold über <b>${zahl(a.trend, 1)} $</b> steigt.`)
+      + (a.kreuzMoeglich ? ' <b>Verkaufen</b> kommt, wenn der Stunden-Trend nach unten dreht.' : ' <b>Verkaufen</b> kommt erst beim nächsten Trendwechsel nach unten.');
+    const ende = x => x < 24 ? `${x} Std.` : `${Math.round(x / 23)} Handelstagen`;
     document.getElementById('haupt').innerHTML = `<p class="top"><span>Gold jetzt</span><span>${zahl(kurs, 2)} $ (PAXG)</span></p>
 <h1 class="${wahl > 0 ? 'ja' : wahl < 0 ? 'nein' : ''}">${zu ? 'Markt geschlossen' : wahl > 0 ? 'Kaufen' : wahl < 0 ? 'Verkaufen' : 'Abwarten'}</h1><div class="licht">${licht}</div>
-${frisch ? `<p>Neues Signal vom ${zeit(t.start)} Uhr. Steig nur mit Stop-Loss ein.</p><ul><li><span>Einstieg bei etwa</span><b>${zahl(t.kurs, 1)} $</b></li><li><span>Stop-Loss</span><b>${zahl(t.stop, 1)} $</b></li><li><span>Spätestens schließen nach</span><b>${t.rest} Std.</b></li></ul>`
-      : offen ? `<p>Jetzt nicht neu einsteigen. Ein ${t.s > 0 ? 'Kauf (Long)' : 'Verkauf (Short)'} vom ${zeit(t.start)} Uhr läuft noch ${t.rest} Handelsstunde${t.rest === 1 ? '' : 'n'}.</p><ul><li><span>Einstieg war</span><b>${zahl(t.kurs, 1)} $</b></li><li><span>Stop-Loss</span><b>${zahl(t.stop, 1)} $</b></li><li><span>Stand jetzt</span><b class="${t.s * (kurs - t.kurs) < 0 ? 'nein' : 'ja'}">${proz(100 * t.s * (kurs / t.kurs - 1))}</b></li></ul>`
+${frisch ? `<p>Neues Signal vom ${zeit(t.start)} Uhr. Steig nur mit Stop-Loss ein.</p><ul><li><span>Einstieg bei etwa</span><b>${zahl(t.kurs, 1)} $</b></li><li><span>Stop-Loss</span><b>${zahl(t.stop, 1)} $</b></li><li><span>Gewinnziel</span><b>${zahl(t.ziel, 1)} $</b></li><li><span>Spätestens schließen nach</span><b>${ende(t.rest)}</b></li></ul>`
+      : offen ? `<p>Jetzt nicht neu einsteigen. Ein ${t.s > 0 ? 'Kauf (Long)' : 'Verkauf (Short)'} vom ${zeit(t.start)} Uhr läuft noch.</p><ul><li><span>Einstieg war</span><b>${zahl(t.kurs, 1)} $</b></li><li><span>Stop-Loss</span><b>${zahl(t.stop, 1)} $</b></li><li><span>Gewinnziel</span><b>${zahl(t.ziel, 1)} $</b></li><li><span>Stand jetzt</span><b class="${t.s * (kurs - t.kurs) < 0 ? 'nein' : 'ja'}">${proz(100 * t.s * (kurs / t.kurs - 1))}</b></li></ul>`
       : `<p>Gerade kein Trade. ${ziele}</p>`}
-<p class="klein">Im Test waren nur 47 % der Trades im Plus. Teste es zuerst im Demokonto.</p>`;
-    ziel.innerHTML = `<div class="two marken"><div><h3>Letzte Trades</h3><ul>${a.trades.filter(x => x.ende).slice(-6).reverse().map(x => { const g = 100 * x.s * (x.raus / x.kurs - 1); return `<li><span>${zeit(x.start)} ${name(x.s)}${x.gestoppt ? ', Stop' : ''}</span><b class="${g < 0 ? 'nein' : 'ja'}">${proz(g)}</b></li>`; }).join('') || '<li><span>Noch keine</span></li>'}</ul><p class="klein">Vor Spread. Kurse: PAXG.</p></div>
-<div><h3>Test: Summe aller Trades je Jahr</h3><ul>${[[2021, -21.2], [2022, -17.6], [2023, -1.3], [2024, -9.2], [2025, 39.4], [2026, 22.2]].map(([j, g]) => `<li><span>${j}</span><b class="${g < 0 ? 'nein' : 'ja'}">${(g < 0 ? '−' : '+') + zahl(Math.abs(g))} %</b></li>`).join('')}</ul></div></div>
-<p class="klein">Ausgewählt aus 1.518 getesteten Varianten, aber kein sicherer Gewinn: 47 % der 768 Trades waren im Plus, zwischendurch lag die Strategie 58,8 Prozentpunkte zurück. Gewonnen hat sie nur 2025 und 2026, als Gold sich stark bewegte. Ohne Hebel, nach 0,30 $ Spread, ohne Kosten für das Halten über Nacht.</p>`;
+<p class="klein">Im Test waren 79 % der 268 Trades im Plus. Ein Verlust war aber im Schnitt doppelt so groß wie ein Gewinn. Teste es zuerst im Demokonto.</p>`;
+    ziel.innerHTML = `<div class="two marken"><div><h3>Letzte Trades</h3><ul>${a.trades.filter(x => x.ende).slice(-6).reverse().map(x => { const g = 100 * x.s * (x.raus / x.kurs - 1); return `<li><span>${zeit(x.start)} ${name(x.s)}${x.wie === 'Ziel' ? '' : ', ' + x.wie}</span><b class="${g < 0 ? 'nein' : 'ja'}">${proz(g)}</b></li>`; }).join('') || '<li><span>Noch keine</span></li>'}</ul><p class="klein">Vor Spread. Kurse: PAXG.</p></div>
+<div><h3>Test: Summe aller Trades je Jahr</h3><ul>${[[2021, 12.3], [2022, 16.5], [2023, 12.1], [2024, 8.2], [2025, 59.6], [2026, 4.3]].map(([j, g]) => `<li><span>${j}</span><b class="${g < 0 ? 'nein' : 'ja'}">${(g < 0 ? '−' : '+') + zahl(Math.abs(g))} %</b></li>`).join('')}</ul></div></div>
+<p class="klein">Kaufen: Fair Value Gap auf 4-Stunden-Kerzen im Aufwärtstrend. Verkaufen: EMA 50 fällt auf Stundenkerzen unter EMA 200. Im Schnitt brachte ein Gewinn 1,2 % und ein Verlust kostete 2,6 %. Ab etwa 68 % Trefferquote ist die Strategie im Plus. Zwischendurch lag sie 19 Prozentpunkte zurück.</p>
+<p class="klein">Die Regeln wurden aus tausenden Varianten ausgesucht, deshalb sind die Zahlen eher zu gut. Verkaufen kam nur 45-mal vor. Ohne Hebel, nach 0,30 $ Spread und geschätzten Kosten über Nacht.</p>`;
   } catch (fehler) {
     console.warn('Strategie:', fehler);
     document.getElementById('haupt').innerHTML = '<h1>Keine Daten</h1><p>Die Goldkurse sind gerade nicht erreichbar, deshalb gibt es kein Signal. Die Seite versucht es gleich erneut.</p>';
