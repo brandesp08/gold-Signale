@@ -2,7 +2,7 @@
 
 Zeigt alle 5 Minuten Buy = Long, Sell = Short oder Abwarten für Gold, mit Wahrscheinlichkeit für die nächsten 15 Minuten. Dazu ein TradingView-Chart mit RSI und MACD.
 
-- `index.html`: Website, läuft komplett im Browser (auch auf dem iPhone), mit Kalender für US-Termine, Risiko-Rechner und Signal-Protokoll
+- `index.html`: Website, läuft komplett im Browser (auch auf dem iPhone), mit Kalender für US-Termine und Signal-Protokoll
 - `melder.mjs`: schickt neue Signale über ntfy aufs Handy (GitHub Actions, Secret `NTFY_KANAL`)
 - `gold.py`: ältere 1-Stunden-Version als Python-Programm, Start mit `python gold.py`
 

@@ -19,27 +19,20 @@ h2{font-size:26px;line-height:1.15;margin:0 0 12px}p{margin:0 0 12px;max-width:6
 ul{list-style:none;margin:0;padding:0}li{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid #26365f}
 .nein{color:#ff8a80}.ja{color:#5fdc93}svg{display:block;width:100%;height:220px;margin-bottom:12px}.kerzen{height:auto}.auf{fill:#5fdc93;stroke:#5fdc93}.ab{fill:#ff8a80;stroke:#ff8a80}.kurs{stroke:#6ea0ff;stroke-dasharray:4 4}.marke{fill:#1d3f94}.kerzen text{fill:#b9c6e6;font-size:13px}.kerzen .hell{fill:#fff;font-weight:700}.zeit{margin:12px 0 0}
 .tv{display:grid;grid-template-columns:2fr 1fr;gap:24px}.tv>div{min-height:520px}@media(max-width:800px){.tv{grid-template-columns:minmax(0,1fr)}}
-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px}label{font-size:15px}
-input,select{display:block;width:100%;height:46px;margin-top:4px;padding:0 12px;border:1px solid #5a6fa3;border-radius:0;background:#04060c;color:#eef2fb;font:inherit}
 button{min-height:44px;padding:0 16px;border:1px solid #6ea0ff;background:transparent;color:#eef2fb;font:inherit;cursor:pointer}
-input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid #6ea0ff;outline-offset:1px}
+a:focus-visible,button:focus-visible{outline:3px solid #6ea0ff;outline-offset:1px}
 .kalender{min-height:460px}
+.knoepfe{display:flex;flex-wrap:wrap;gap:12px;max-width:none}.knopf{flex:1 1 260px;display:flex;align-items:center;justify-content:center;min-height:52px;padding:8px 16px;background:#6ea0ff;color:#04060c;font-weight:700;text-align:center;text-decoration:none}.zwei{background:transparent;color:#eef2fb;border:1px solid #6ea0ff}
 .feld{background:#0a1735}.gross{font-size:clamp(36px,9vw,56px);font-weight:700;line-height:1.1;margin:0}.warn{color:#ff8a80;font-weight:700}
 footer{background:#0c1f4d}
 </style></head><body><main id="live"><header><h1>Lädt …</h1><p>Goldkurse werden geholt.</p></header></main>
 <section><h2>Wichtige US-Termine</h2><p>Kurz vor und nach diesen Terminen springt Gold oft stark. Dann lieber keinen neuen Trade eröffnen, denn der Stop-Loss kann schlechter ausgeführt werden.</p>
 <div class="tradingview-widget-container kalender"><div class="tradingview-widget-container__widget"></div><script src="https://s3.tradingview.com/external-embedding/embed-widget-events.js" async>{"colorTheme": "dark", "isTransparent": false, "locale": "de_DE", "countryFilter": "us", "importanceFilter": "1", "width": "100%", "height": 460}</script></div></section>
-<section class="feld"><div class="two"><div><h2>Wie groß darf die Position sein?</h2>
-<p>Trag die Kurse aus deiner Broker-App ein. Zum Start stehen hier Beispielwerte.</p>
-<form id="rechner">
-<label for="r-konto">Kontogröße<input id="r-konto" inputmode="decimal" autocomplete="off" value="2.000"></label>
-<label for="r-waehrung">Kontowährung<select id="r-waehrung"><option value="USD">Dollar ($)</option><option value="EUR">Euro (€)</option></select></label>
-<label for="r-risiko">Risiko in %<input id="r-risiko" inputmode="decimal" autocomplete="off" value="1"></label>
-<label for="r-spread">Spread in $<input id="r-spread" inputmode="decimal" autocomplete="off" value="0,30"></label>
-<label for="r-einstieg">Einstieg<input id="r-einstieg" inputmode="decimal" autocomplete="off" value="3.528"></label>
-<label for="r-stop">Stop-Loss<input id="r-stop" inputmode="decimal" autocomplete="off" value="3.518"></label>
-<label for="r-ziel">Kursziel<input id="r-ziel" inputmode="decimal" autocomplete="off" value="3.548"></label>
-</form></div><div id="ergebnis" aria-live="polite"></div></div></section>
+<section class="feld"><h2>Mit Capital.com handeln</h2>
+<p class="knoepfe"><a class="knopf" href="https://capital.com/" target="_blank" rel="noopener noreferrer">Bei Capital.com anmelden</a>
+<a class="knopf zwei" href="https://www.tradingview.com/chart/?symbol=CAPITALCOM%3AGOLD" target="_blank" rel="noopener noreferrer">Im TradingView-Chart handeln</a></p>
+<p>Beide Knöpfe öffnen die echte Seite des Anbieters. Bei TradingView verbindest du Capital.com einmal unter „Trade“ und kannst dann direkt im Chart Long oder Short gehen, auch mit dem Demokonto.</p>
+<p>Gib dein Passwort nur auf capital.com oder in der Capital.com-App ein. Diese Seite fragt nie danach. CFDs sind riskant, die meisten Privatanleger verlieren damit Geld.</p></section>
 <section><div id="protokoll"></div></section>
 <section><h2>TradingView live mit RSI und MACD</h2><p>Das Chart zeigt 5-Minuten-Kerzen, darunter RSI und MACD. Die Kauf- und Verkaufsanzeige von TradingView rechnet anders als das Signal oben. Beide können sich widersprechen.</p>
 <div class="tv"><div class="tradingview-widget-container"><div class="tradingview-widget-container__widget"></div><script src="https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js" async>{"interval": "5", "timezone": "Europe/Berlin", "studies": ["STD;RSI", "STD;MACD"], "height": 760, "symbol": "OANDA:XAUUSD", "locale": "de_DE", "colorTheme": "dark", "theme": "dark", "width": "100%"}</script></div><div class="tradingview-widget-container"><div class="tradingview-widget-container__widget"></div><script src="https://s3.tradingview.com/external-embedding/embed-widget-technical-analysis.js" async>{"interval": "5m", "showIntervalTabs": true, "symbol": "OANDA:XAUUSD", "locale": "de_DE", "colorTheme": "dark", "theme": "dark", "width": "100%", "height": 520}</script></div></div></section>
@@ -78,41 +71,6 @@ function analyse(c) {
   return { signal, steigen, trend, rsi, gruppe, n, regeln };
 }
 const zahl = (x, n = 1) => x.toLocaleString('de-DE', { minimumFractionDigits: n, maximumFractionDigits: n });
-
-// "3.528,50", "3528,5" und "3528.5" verstehen
-function lies(t) {
-  t = t.trim().replace(/[\s'’]/g, '');
-  if (t.includes(',')) t = t.replace(/\./g, '').replace(',', '.');
-  else if (/^[1-9]\d{0,2}(\.\d{3})+$/.test(t)) t = t.replace(/\./g, '');
-  return /^\d+(\.\d+)?$/.test(t) ? +t : NaN;
-}
-// Alle Kurse in Dollar je Unze; euro = Dollar je Euro
-function rechne({ konto, risiko, spread, einstieg, stop, ziel, waehrung, euro }) {
-  if (![konto, risiko, spread, einstieg, stop, ziel].every(Number.isFinite)) return { fehler: 'Bitte in jedes Feld eine Zahl eintragen.' };
-  if (konto <= 0 || risiko <= 0 || risiko > 100) return { fehler: 'Kontogröße und Risiko müssen über 0 liegen, das Risiko höchstens bei 100 %.' };
-  if (einstieg === stop) return { fehler: 'Einstieg und Stop-Loss dürfen nicht gleich sein.' };
-  const kauf = stop < einstieg, verlust = Math.abs(einstieg - stop) + spread, gewinn = (kauf ? ziel - einstieg : einstieg - ziel) - spread;
-  if (gewinn <= 0) return { fehler: `Bei einem ${kauf ? 'Kauf' : 'Verkauf'} muss das Kursziel ${kauf ? 'über' : 'unter'} dem Einstieg liegen, und zwar weiter als der Spread.` };
-  const kurs = waehrung === 'EUR' ? euro : 1;
-  if (!kurs) return { fehler: 'Der Euro-Kurs lädt noch oder ist nicht erreichbar.' };
-  const unzen = konto * kurs * risiko / 100 / verlust, lots = Math.floor(unzen + 1e-9) / 100;
-  return { kauf, unzen, lots, budget: konto * risiko / 100, verlust: lots * 100 * verlust / kurs, gewinn: lots * 100 * gewinn / kurs,
-    mini: verlust / kurs, noetig: 100 * verlust / (verlust + gewinn), risiko };
-}
-let euro = 0;
-const RF = ['konto', 'waehrung', 'risiko', 'spread', 'einstieg', 'stop', 'ziel'], feld = n => document.getElementById('r-' + n);
-function zeigeRechner() {
-  const w = { euro }; RF.forEach(n => w[n] = n === 'waehrung' ? feld(n).value : lies(feld(n).value));
-  const e = rechne(w), z = w.waehrung === 'EUR' ? '€' : '$', ziel = document.getElementById('ergebnis');
-  if (e.fehler) { ziel.innerHTML = `<h2>Noch kein Ergebnis</h2><p>${e.fehler}</p>`; return; }
-  ziel.innerHTML = `<h2>${e.kauf ? 'Kauf' : 'Verkauf'}: höchstens</h2><p class="gross">${zahl(e.lots, 2)} Lot</p>
-<p>${zahl(e.unzen, 2)} Unzen, auf ganze 0,01 Lot abgerundet. 1 Lot sind meist 100 Unzen, prüfe das bei deinem Broker.</p>
-${e.lots < .01 ? `<p class="warn">Kein Trade: Schon 0,01 Lot würde ${zahl(e.mini, 2)} ${z} riskieren, erlaubt sind ${zahl(e.budget, 2)} ${z}.</p>` : ''}
-${e.risiko > 1 ? '<p class="warn">Du riskierst mehr als 1 % pro Trade.</p>' : ''}
-<ul>${e.lots >= .01 ? `<li><span>Verlust am Stop-Loss</span><b class="nein">−${zahl(e.verlust, 2)} ${z}</b></li><li><span>Gewinn am Kursziel</span><b class="ja">+${zahl(e.gewinn, 2)} ${z}</b></li>` : ''}
-<li><span>Nötige Trefferquote</span><b>${zahl(e.noetig)} %</b></li></ul>
-<p>So oft müsste das Ziel vor dem Stop erreicht werden, damit du nicht verlierst. Je weiter das Ziel entfernt ist, desto seltener klappt das. Bei schnellen Kursen kann der Verlust größer ausfallen.</p>`;
-}
 
 // Protokoll: { t: Ende der Signalkerze (s), s: Signal, p: Kurs, e: nach 15 Minuten 1 richtig, 0 falsch, null offen, 2 unverändert }
 const SPEICHER = 'gold-protokoll-5m-v1';
@@ -210,14 +168,7 @@ async function lade() {
   }
 }
 if (typeof document !== 'undefined') {
-  const alt = hole('gold-rechner-v1', {});
-  RF.forEach(n => { if (typeof alt[n] === 'string') feld(n).value = alt[n]; });
-  const form = document.getElementById('rechner');
-  form.addEventListener('submit', e => e.preventDefault());
-  form.addEventListener('input', () => { merke('gold-rechner-v1', Object.fromEntries(RF.map(n => [n, feld(n).value]))); zeigeRechner(); });
-  zeigeRechner(); zeigeProtokoll();
-  fetch('https://data-api.binance.vision/api/v3/ticker/price?symbol=EURUSDT').then(r => r.json())
-    .then(k => { euro = +k.price || 0; zeigeRechner(); }).catch(() => {});
+  zeigeProtokoll();
   lade();
   setInterval(lade, 15000);
   // iPhone: nach dem Zurückkehren in die Seite sofort neu laden
