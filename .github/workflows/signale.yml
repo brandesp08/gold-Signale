@@ -1,0 +1,24 @@
+name: Signale aufs Handy
+on:
+  schedule:
+    - cron: '1-59/5 * * * 0-5'   # alle 5 Minuten, kurz nach Kerzenschluss; GitHub kann verspätet starten
+  workflow_dispatch:
+    inputs:
+      test:
+        description: Testnachricht senden
+        type: boolean
+        default: true
+permissions:
+  contents: read
+concurrency:
+  group: signale
+jobs:
+  melden:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - run: node melder.mjs
+        env:
+          NTFY_KANAL: ${{ secrets.NTFY_KANAL }}
+          TEST: ${{ inputs.test || false }}
