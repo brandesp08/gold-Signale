@@ -25,6 +25,7 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid 
 .feld{background:#f1f1ec}.gross{font-size:clamp(36px,9vw,56px);font-weight:700;line-height:1.1;margin:0}.warn{color:#b3261e;font-weight:700}
 footer{background:#101418;color:#fff}
 </style></head><body><main id="live"><header><h1>Lädt …</h1><p>Goldkurse werden geholt.</p></header></main>
+<section><div id="demo"><h2>Automatisches Demokonto</h2><p>Lädt …</p></div></section>
 <section class="feld"><div class="two"><div><h2>Wie groß darf die Position sein?</h2>
 <p>Trag die Kurse aus deiner Broker-App ein. Zum Start stehen hier Beispielwerte.</p>
 <form id="rechner">
@@ -152,6 +153,64 @@ ${liste.length ? `<button id="p-weg" type="button">${loeschen ? 'Wirklich alles 
   };
 }
 
+// Automatisches Demokonto: rechnet ab DEMO_START jede Stunde aus echten Kerzen nach, nur mit Spielgeld.
+// Einstieg zum Stundenschluss, Ausstieg nach 1 Stunde oder am Stop-Loss (1 ATR), 1 % Risiko, Pause ab 3 % Tagesverlust.
+const DEMO_START = Date.UTC(2026, 11, 30, 14) / 1000, DEMO_GELD = 10000;
+function simuliere(k, start, spread) {   // k: [Startzeit s, Open, High, Low, Close], nur fertige Kerzen
+  const c = k.map(x => x[4]), tr = k.map((x, i) => i ? Math.max(x[2], c[i - 1]) - Math.min(x[3], c[i - 1]) : x[2] - x[3]);
+  let geld = DEMO_GELD, tag = '', tagStart = geld, offen = null;
+  const trades = [];
+  for (let i = 300; i < k.length; i++) {
+    const t = k[i][0] + 3600;
+    if (t < start || marktZu(t * 1000)) continue;
+    const heute = new Date(t * 1000).toISOString().slice(0, 10);
+    if (heute !== tag) { tag = heute; tagStart = geld; }
+    if (geld <= tagStart * .97) continue;
+    const { signal } = analyse(c.slice(Math.max(0, i - 998), i + 1));
+    if (signal === 'Abwarten') continue;
+    const kauf = signal === 'Kaufen', atr = tr.slice(i - 13, i + 1).reduce((a, b) => a + b) / 14;
+    const n = k[i + 1];
+    if (!n) { offen = { t, signal, kurs: c[i], stop: kauf ? c[i] - atr : c[i] + atr }; break; }
+    if (n[0] !== t || !atr) continue;
+    const gestoppt = kauf ? n[3] <= c[i] - atr : n[2] >= c[i] + atr;
+    const bewegung = gestoppt ? -atr : (kauf ? 1 : -1) * (n[4] - c[i]);
+    const gewinn = geld * .01 / (atr + spread) * (bewegung - spread);
+    geld += gewinn; trades.push({ t, signal, gewinn, gestoppt, geld });
+  }
+  return { geld, trades, offen };
+}
+let demoKerzen = [];
+async function demo() {
+  const ziel = document.getElementById('demo');
+  try {
+    const jetzt = Math.floor(Date.now() / 3600e3) * 3600, letzte = demoKerzen.length ? demoKerzen[demoKerzen.length - 1][0] : 0;
+    if (letzte < jetzt - 3600) {
+      const neu = [];
+      for (let ab = letzte ? letzte + 3600 : DEMO_START - 1000 * 3600; ab < jetzt;) {
+        const a = await fetch(URL_KURSE + '&startTime=' + ab * 1000);
+        if (!a.ok) throw Error('HTTP ' + a.status);
+        const teil = await a.json();
+        if (!teil.length) break;
+        neu.push(...teil.filter(x => x[6] < Date.now()).map(x => [x[0] / 1000, +x[1], +x[2], +x[3], +x[4]]));
+        ab = teil[teil.length - 1][0] / 1000 + 3600;
+      }
+      const ende = demoKerzen.length ? demoKerzen[demoKerzen.length - 1][0] : 0;
+      demoKerzen = demoKerzen.concat(neu.filter(x => x[0] > ende));
+    }
+    const sp = lies(feld('spread').value), spread = Number.isFinite(sp) ? sp : .3, d = simuliere(demoKerzen, DEMO_START, spread);
+    const plus = d.geld - DEMO_GELD, treffer = d.trades.filter(x => x.gewinn > 0).length, vz = x => (x < 0 ? '−' : '+') + zahl(Math.abs(x), 2);
+    const zeit = t => new Date(t * 1000).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+    ziel.innerHTML = `<div class="two"><div><h2>Automatisches Demokonto</h2><p class="gross">${zahl(d.geld, 2)} $</p>
+<p>${d.trades.length ? `<b class="${plus < 0 ? 'nein' : 'ja'}">${vz(plus)} $</b> nach ${d.trades.length} ${d.trades.length === 1 ? 'Trade' : 'Trades'}, davon ${treffer} mit Gewinn.${d.trades.length < 100 ? ' Unter 100 Trades sagt das noch wenig aus.' : ''}` : 'Noch kein abgeschlossener Trade.'}</p>
+<p>Spielgeld, nicht mit einem Broker verbunden. Start am ${zeit(DEMO_START)} Uhr mit ${zahl(DEMO_GELD, 0)} $. Jeder Trade riskiert 1 %, hat einen Stop-Loss und endet nach einer Stunde. Ab 3 % Tagesverlust ist Pause.</p>
+<p>Der Spread kommt aus dem Rechner darunter: ${zahl(spread, 2)} $. Echte Ausführungen können schlechter sein.</p></div>
+<div><h2>Letzte Trades</h2><ul>${d.offen ? `<li><span>${zeit(d.offen.t)} ${d.offen.signal}, Stop ${zahl(d.offen.stop, 2)}</span><b>Offen</b></li>` : ''}${d.trades.slice(-8).reverse().map(x => `<li><span>${zeit(x.t)} ${x.signal}${x.gestoppt ? ', Stop-Loss' : ''}</span><b class="${x.gewinn < 0 ? 'nein' : 'ja'}">${vz(x.gewinn)} $</b></li>`).join('')}${!d.offen && !d.trades.length ? '<li><span>Wartet auf das nächste Signal</span></li>' : ''}</ul></div></div>`;
+  } catch (fehler) {
+    console.warn('Demokonto:', fehler);
+    ziel.innerHTML = '<h2>Automatisches Demokonto</h2><p>Die Kurse sind gerade nicht erreichbar. Die Seite versucht es jede Minute erneut.</p>';
+  }
+}
+
 async function lade() {
   const live = document.getElementById('live');
   try {
@@ -190,9 +249,11 @@ if (typeof document !== 'undefined') {
   zeigeRechner(); zeigeProtokoll();
   fetch('https://data-api.binance.vision/api/v3/ticker/price?symbol=EURUSDT').then(r => r.json())
     .then(k => { euro = +k.price || 0; zeigeRechner(); }).catch(() => {});
-  lade();
-  setInterval(lade, 60000);
+  const alles = () => { lade(); demo(); };
+  alles();
+  setInterval(alles, 60000);
+  feld('spread').addEventListener('change', demo);
   // iPhone: nach dem Zurückkehren in die Seite sofort neu laden
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) lade(); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) alles(); });
 }
 </script></body></html>
