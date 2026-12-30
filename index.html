@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8"><title>Gold-Signal 1 Stunde</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Gold-Signal">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -17,8 +18,25 @@ h2{font-size:26px;line-height:1.15;margin:0 0 12px}p{margin:0 0 12px;max-width:6
 ul{list-style:none;margin:0;padding:0}li{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid #d8d8d4}
 .nein{color:#b3261e}.ja{color:#1b6b3a}svg{display:block;width:100%;height:220px;margin-bottom:12px}polyline{fill:none;stroke:#101418;stroke-width:2.5;vector-effect:non-scaling-stroke}
 .tv{display:grid;grid-template-columns:2fr 1fr;gap:24px}.tv>div{min-height:520px}@media(max-width:800px){.tv{grid-template-columns:minmax(0,1fr)}}
+form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px}label{font-size:15px}
+input,select{display:block;width:100%;height:46px;margin-top:4px;padding:0 12px;border:1px solid #8d8d85;border-radius:0;background:#fff;color:#101418;font:inherit}
+button{min-height:44px;padding:0 16px;border:1px solid #101418;background:#fff;color:#101418;font:inherit;cursor:pointer}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid #ffd84a;outline-offset:1px}
+.feld{background:#f1f1ec}.gross{font-size:clamp(36px,9vw,56px);font-weight:700;line-height:1.1;margin:0}.warn{color:#b3261e;font-weight:700}
 footer{background:#101418;color:#fff}
 </style></head><body><main id="live"><header><h1>Lädt …</h1><p>Goldkurse werden geholt.</p></header></main>
+<section class="feld"><div class="two"><div><h2>Wie groß darf die Position sein?</h2>
+<p>Trag die Kurse aus deiner Broker-App ein. Zum Start stehen hier Beispielwerte.</p>
+<form id="rechner">
+<label for="r-konto">Kontogröße<input id="r-konto" inputmode="decimal" autocomplete="off" value="2.000"></label>
+<label for="r-waehrung">Kontowährung<select id="r-waehrung"><option value="USD">Dollar ($)</option><option value="EUR">Euro (€)</option></select></label>
+<label for="r-risiko">Risiko in %<input id="r-risiko" inputmode="decimal" autocomplete="off" value="1"></label>
+<label for="r-spread">Spread in $<input id="r-spread" inputmode="decimal" autocomplete="off" value="0,30"></label>
+<label for="r-einstieg">Einstieg<input id="r-einstieg" inputmode="decimal" autocomplete="off" value="3.528"></label>
+<label for="r-stop">Stop-Loss<input id="r-stop" inputmode="decimal" autocomplete="off" value="3.518"></label>
+<label for="r-ziel">Kursziel<input id="r-ziel" inputmode="decimal" autocomplete="off" value="3.548"></label>
+</form></div><div id="ergebnis" aria-live="polite"></div></div></section>
+<section><div id="protokoll"></div></section>
 <section><h2>TradingView live mit RSI und MACD</h2><p>Das Chart zeigt Stundenkerzen, darunter RSI und MACD. Die Kauf- und Verkaufsanzeige von TradingView rechnet anders als das Signal oben. Beide können sich widersprechen.</p>
 <div class="tv"><div class="tradingview-widget-container"><div class="tradingview-widget-container__widget"></div><script src="https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js" async>{"interval": "60", "timezone": "Europe/Berlin", "studies": ["STD;RSI", "STD;MACD"], "height": 760, "symbol": "OANDA:XAUUSD", "locale": "de_DE", "colorTheme": "light", "theme": "light", "width": "100%"}</script></div><div class="tradingview-widget-container"><div class="tradingview-widget-container__widget"></div><script src="https://s3.tradingview.com/external-embedding/embed-widget-technical-analysis.js" async>{"interval": "1h", "showIntervalTabs": true, "symbol": "OANDA:XAUUSD", "locale": "de_DE", "colorTheme": "light", "theme": "light", "width": "100%", "height": 520}</script></div></div></section>
 <footer><h2>Im Test 2026 kaum besser als ein Münzwurf</h2>
@@ -56,6 +74,84 @@ function analyse(c) {
 }
 const zahl = (x, n = 1) => x.toLocaleString('de-DE', { minimumFractionDigits: n, maximumFractionDigits: n });
 
+// "3.528,50", "3528,5" und "3528.5" verstehen
+function lies(t) {
+  t = t.trim().replace(/[\s'’]/g, '');
+  if (t.includes(',')) t = t.replace(/\./g, '').replace(',', '.');
+  else if (/^[1-9]\d{0,2}(\.\d{3})+$/.test(t)) t = t.replace(/\./g, '');
+  return /^\d+(\.\d+)?$/.test(t) ? +t : NaN;
+}
+// Alle Kurse in Dollar je Unze; euro = Dollar je Euro
+function rechne({ konto, risiko, spread, einstieg, stop, ziel, waehrung, euro }) {
+  if (![konto, risiko, spread, einstieg, stop, ziel].every(Number.isFinite)) return { fehler: 'Bitte in jedes Feld eine Zahl eintragen.' };
+  if (konto <= 0 || risiko <= 0 || risiko > 100) return { fehler: 'Kontogröße und Risiko müssen über 0 liegen, das Risiko höchstens bei 100 %.' };
+  if (einstieg === stop) return { fehler: 'Einstieg und Stop-Loss dürfen nicht gleich sein.' };
+  const kauf = stop < einstieg, verlust = Math.abs(einstieg - stop) + spread, gewinn = (kauf ? ziel - einstieg : einstieg - ziel) - spread;
+  if (gewinn <= 0) return { fehler: `Bei einem ${kauf ? 'Kauf' : 'Verkauf'} muss das Kursziel ${kauf ? 'über' : 'unter'} dem Einstieg liegen, und zwar weiter als der Spread.` };
+  const kurs = waehrung === 'EUR' ? euro : 1;
+  if (!kurs) return { fehler: 'Der Euro-Kurs lädt noch oder ist nicht erreichbar.' };
+  const unzen = konto * kurs * risiko / 100 / verlust, lots = Math.floor(unzen + 1e-9) / 100;
+  return { kauf, unzen, lots, budget: konto * risiko / 100, verlust: lots * 100 * verlust / kurs, gewinn: lots * 100 * gewinn / kurs,
+    mini: verlust / kurs, noetig: 100 * verlust / (verlust + gewinn), risiko };
+}
+let euro = 0;
+const RF = ['konto', 'waehrung', 'risiko', 'spread', 'einstieg', 'stop', 'ziel'], feld = n => document.getElementById('r-' + n);
+function zeigeRechner() {
+  const w = { euro }; RF.forEach(n => w[n] = n === 'waehrung' ? feld(n).value : lies(feld(n).value));
+  const e = rechne(w), z = w.waehrung === 'EUR' ? '€' : '$', ziel = document.getElementById('ergebnis');
+  if (e.fehler) { ziel.innerHTML = `<h2>Noch kein Ergebnis</h2><p>${e.fehler}</p>`; return; }
+  ziel.innerHTML = `<h2>${e.kauf ? 'Kauf' : 'Verkauf'}: höchstens</h2><p class="gross">${zahl(e.lots, 2)} Lot</p>
+<p>${zahl(e.unzen, 2)} Unzen, auf ganze 0,01 Lot abgerundet. 1 Lot sind meist 100 Unzen, prüfe das bei deinem Broker.</p>
+${e.lots < .01 ? `<p class="warn">Kein Trade: Schon 0,01 Lot würde ${zahl(e.mini, 2)} ${z} riskieren, erlaubt sind ${zahl(e.budget, 2)} ${z}.</p>` : ''}
+${e.risiko > 1 ? '<p class="warn">Du riskierst mehr als 1 % pro Trade.</p>' : ''}
+<ul>${e.lots >= .01 ? `<li><span>Verlust am Stop-Loss</span><b class="nein">−${zahl(e.verlust, 2)} ${z}</b></li><li><span>Gewinn am Kursziel</span><b class="ja">+${zahl(e.gewinn, 2)} ${z}</b></li>` : ''}
+<li><span>Nötige Trefferquote</span><b>${zahl(e.noetig)} %</b></li></ul>
+<p>So oft müsste das Ziel vor dem Stop erreicht werden, damit du nicht verlierst. Je weiter das Ziel entfernt ist, desto seltener klappt das. Bei schnellen Kursen kann der Verlust größer ausfallen.</p>`;
+}
+
+// Protokoll: { t: Ende der Signalkerze (s), s: Signal, p: Kurs, e: 1 richtig, 0 falsch, null offen, 2 unverändert }
+const SPEICHER = 'gold-protokoll-v1';
+let loeschen = false;
+function hole(k, sonst) { try { return JSON.parse(localStorage.getItem(k)) ?? sonst; } catch { return sonst; } }
+function merke(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } }
+function werte(liste, kerzen) {   // kerzen: Map Startzeit (s) -> Schlusskurs
+  return liste.map(x => {
+    const danach = x.e === null ? kerzen.get(x.t) : undefined;
+    return danach === undefined ? x : { ...x, e: danach === x.p ? 2 : +((danach > x.p) === (x.s === 'Kaufen')) };
+  });
+}
+async function protokolliere(fertig, signal) {
+  const ende = fertig[fertig.length - 1][0] / 1000 + 3600, kerzen = new Map(fertig.map(k => [k[0] / 1000, +k[4]]));
+  let liste = hole(SPEICHER, []);
+  if (/^(Kaufen|Verkaufen)$/.test(signal) && !liste.some(x => x.t === ende)) liste.push({ t: ende, s: signal, p: +fertig[fertig.length - 1][4], e: null });
+  // Ältere offene Signale einzeln nachschlagen
+  for (const x of liste.filter(x => x.e === null && x.t < fertig[0][0] / 1000).slice(0, 5)) {
+    try {
+      const [k] = await (await fetch(URL_KURSE.replace('limit=1000', `limit=1&startTime=${x.t * 1000}`))).json();
+      if (k && k[0] === x.t * 1000) kerzen.set(x.t, +k[4]);
+    } catch { /* beim nächsten Mal erneut */ }
+  }
+  zeigeProtokoll(merke(SPEICHER, werte(liste, kerzen)));
+}
+function zeigeProtokoll(ok = true) {
+  const liste = hole(SPEICHER, []), fertig = liste.filter(x => x.e === 0 || x.e === 1), ja = fertig.filter(x => x.e).length;
+  const text = { 0: ['nein', 'Falsch'], 1: ['ja', 'Richtig'], 2: ['', 'Unverändert'] };
+  document.getElementById('protokoll').innerHTML = `<div class="two"><div><h2>Dein Signal-Protokoll</h2>
+${fertig.length ? `<p class="gross">${zahl(100 * ja / fertig.length)} %</p><p>${ja} von ${fertig.length} Signalen waren nach einer Stunde richtig.${fertig.length < 100 ? ' Unter 100 Signalen sagt die Quote noch wenig aus.' : ''}</p>`
+    : '<p>Noch kein ausgewertetes Signal. Kauf- und Verkaufssignale werden gespeichert, sobald du sie hier siehst, und nach einer Stunde geprüft.</p>'}
+<p>Gezählt wird vom Kurs zur vollen Stunde an, ohne Spread. Das Protokoll liegt nur auf diesem Gerät. Öffne die Seite immer über dasselbe Symbol, denn Safari und der Home-Bildschirm führen getrennte Protokolle.</p>
+${ok ? '' : '<p class="warn">Speichern ist hier nicht möglich, zum Beispiel im privaten Modus.</p>'}
+${liste.length ? `<button id="p-weg" type="button">${loeschen ? 'Wirklich alles löschen?' : 'Protokoll löschen'}</button>` : ''}</div>
+<div>${liste.length ? `<h2>Letzte Signale</h2><ul>${liste.slice(-8).reverse().map(x => { const [k, t] = text[x.e] || ['', 'Offen'];
+    return `<li><span>${new Date(x.t * 1000).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })} ${x.s === 'Kaufen' ? 'Kaufen' : 'Verkaufen'}</span><b class="${k}">${t}</b></li>`; }).join('')}</ul>` : ''}</div></div>`;
+  const knopf = document.getElementById('p-weg');
+  if (knopf) knopf.onclick = () => {
+    if (loeschen) { merke(SPEICHER, []); loeschen = false; }
+    else { loeschen = true; setTimeout(() => { loeschen = false; zeigeProtokoll(); }, 5000); }
+    zeigeProtokoll();
+  };
+}
+
 async function lade() {
   const live = document.getElementById('live');
   try {
@@ -79,12 +175,21 @@ async function lade() {
 <div><h2>Letzte 72 Stunden</h2><svg viewBox="0 0 1000 240" preserveAspectRatio="none" role="img" aria-label="Kursverlauf der letzten 72 Stunden"><polyline points="${linie}"/></svg>
 <p class="top"><span>Tief ${zahl(lo, 0)} $</span><span>Hoch ${zahl(hi, 0)} $</span></p>
 <p>Gezählt: ${a.n} frühere Stunden mit Trend „${TREND[a.trend]}“ und RSI ${RSI[a.gruppe]}.</p></div></section>`;
+    protokolliere(fertig, signal);
   } catch (fehler) {
     console.warn('Keine Kurse:', fehler);
     live.innerHTML = '<header><h1>Keine Daten</h1><p>Die Goldkurse sind gerade nicht erreichbar, deshalb gibt es kein Signal. Die Seite versucht es jede Minute erneut.</p></header>';
   }
 }
 if (typeof document !== 'undefined') {
+  const alt = hole('gold-rechner-v1', {});
+  RF.forEach(n => { if (typeof alt[n] === 'string') feld(n).value = alt[n]; });
+  const form = document.getElementById('rechner');
+  form.addEventListener('submit', e => e.preventDefault());
+  form.addEventListener('input', () => { merke('gold-rechner-v1', Object.fromEntries(RF.map(n => [n, feld(n).value]))); zeigeRechner(); });
+  zeigeRechner(); zeigeProtokoll();
+  fetch('https://data-api.binance.vision/api/v3/ticker/price?symbol=EURUSDT').then(r => r.json())
+    .then(k => { euro = +k.price || 0; zeigeRechner(); }).catch(() => {});
   lade();
   setInterval(lade, 60000);
   // iPhone: nach dem Zurückkehren in die Seite sofort neu laden
